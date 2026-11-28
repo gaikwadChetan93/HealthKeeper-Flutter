@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/route_constants.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
 /// Deletes the whole account. Every device is signed out at once; the data is
 /// removed from the servers after 30 days, and signing in before then offers
-/// to restore it. To remove one family member, use Edit member → Delete.
+/// to restore it, or, if the person chooses, removed straight away with no way
+/// back. To remove one family member, use Edit member → Delete.
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -20,6 +22,7 @@ class DeleteAccountScreen extends ConsumerStatefulWidget {
 
 class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   String _typed = '';
+  bool _now = false; // remove everything at once, no restore
   bool _deleting = false;
   String? _error;
 
@@ -40,13 +43,16 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     // The app's messenger outlives this screen, which closes once signed out.
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final purgeAfter = await ref.read(authProvider.notifier).deleteAccount();
+      final purgeAfter = await ref
+          .read(authProvider.notifier)
+          .deleteAccount(immediately: _now);
       messenger.showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 8),
-        content: Text(
-            'Your account is deleted. Everything will be removed for good on '
-            '${DateFormat('d MMMM yyyy').format(purgeAfter)}. Sign in before then to restore it.'),
+        content: Text(purgeAfter == null
+            ? 'Your account and all its data have been removed.'
+            : 'Your account is deleted. Everything will be removed for good on '
+                '${DateFormat('d MMMM yyyy').format(purgeAfter)}. Sign in before then to restore it.'),
       ));
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
@@ -79,15 +85,46 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                         ?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: AppDimens.spacingM),
                 Text(
-                  'You’ll be signed out on every device straight away. Everything is removed '
-                  'from our servers after 30 days. Until then you can restore your account by '
-                  'signing in again.',
+                  'You’ll be signed out on every device straight away.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
+                const SizedBox(height: AppDimens.spacingL),
+                RadioGroup<bool>(
+                  groupValue: _now,
+                  onChanged: (v) {
+                    if (!_deleting && v != null) setState(() => _now = v);
+                  },
+                  child: const Column(children: [
+                    RadioListTile<bool>(
+                      value: false,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Delete with 30 days to change my mind'),
+                      subtitle: Text(
+                          'Everything is removed after 30 days. Sign in before then to restore it.'),
+                    ),
+                    RadioListTile<bool>(
+                      value: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('Delete everything now'),
+                      subtitle: Text(
+                          'Removed straight away, including uploaded files. This can’t be undone.'),
+                    ),
+                  ]),
+                ),
                 const SizedBox(height: AppDimens.spacingXL),
                 _DeletedList(items: _deleted),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _deleting
+                        ? null
+                        : () => context.push(Routes.dataExport),
+                    icon: const Icon(Icons.download_outlined, size: 18),
+                    label: const Text('Download a copy of your data first'),
+                  ),
+                ),
                 const SizedBox(height: AppDimens.spacingM),
                 Text(
                   'Only want to remove one family member? Open them from Family and choose Delete.',
@@ -123,7 +160,8 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: scheme.onError))
-                      : const Text('Delete My Account'),
+                      : Text(
+                          _now ? 'Delete Everything Now' : 'Delete My Account'),
                 ),
                 const SizedBox(height: AppDimens.spacingM),
                 OutlinedButton(

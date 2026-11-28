@@ -6,7 +6,9 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
 );
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.system);
+  // Light only for now: the redesigned screens use fixed light colours and don't
+  // read well in dark mode yet (see TODO.md). Back to ThemeMode.system once fixed.
+  ThemeModeNotifier() : super(ThemeMode.light);
 
   void setThemeMode(ThemeMode mode) => state = mode;
 
