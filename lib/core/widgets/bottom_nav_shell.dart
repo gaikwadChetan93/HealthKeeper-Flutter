@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/route_constants.dart';
+import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimens.dart';
 
 class BottomNavShell extends StatelessWidget {
@@ -35,8 +36,15 @@ class BottomNavShell extends StatelessWidget {
           child: Container(
             height: 64,
             decoration: BoxDecoration(
-              color: theme.colorScheme.inverseSurface,
+              // Dark green on the light theme; a raised dark surface on the dark
+              // one (the inverse there would be a bright pill).
+              color: theme.brightness == Brightness.dark
+                  ? AppColors.surfaceMuted
+                  : theme.colorScheme.inverseSurface,
               borderRadius: BorderRadius.circular(AppDimens.radiusXL),
+              border: theme.brightness == Brightness.dark
+                  ? Border.all(color: AppColors.border)
+                  : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -84,9 +92,10 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = isSelected
-        ? theme.colorScheme.onInverseSurface
-        : theme.colorScheme.onInverseSurface.withValues(alpha: 0.5);
+    final on = theme.brightness == Brightness.dark
+        ? AppColors.ink
+        : theme.colorScheme.onInverseSurface;
+    final color = isSelected ? on : on.withValues(alpha: 0.5);
 
     return GestureDetector(
       onTap: onTap,

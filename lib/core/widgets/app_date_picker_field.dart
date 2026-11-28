@@ -85,7 +85,7 @@ class AppDatePickerField extends StatelessWidget {
         hintStyle: AppTypography.cardTitle.copyWith(color: AppColors.textFaint, fontWeight: FontWeight.w400),
         errorText: errorText,
         errorStyle: AppTypography.captionSmall.copyWith(color: AppColors.error),
-        suffixIcon: const Icon(Icons.event, size: 18, color: AppColors.primary),
+        suffixIcon: Icon(Icons.event, size: 18, color: AppColors.primary),
       ),
       controller: TextEditingController(
         text: value != null ? format.format(value!) : '',

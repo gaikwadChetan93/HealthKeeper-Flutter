@@ -48,7 +48,7 @@ class ConfettiOverlayState extends State<ConfettiOverlay> {
                 minBlastForce: 7,
                 gravity: 0.25,
                 shouldLoop: false,
-                colors: const [
+                colors: [
                   AppColors.primary,
                   AppColors.hueOxygen,
                   AppColors.hueGlucose,

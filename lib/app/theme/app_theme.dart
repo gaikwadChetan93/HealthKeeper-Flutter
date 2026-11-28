@@ -7,19 +7,19 @@ import 'app_typography.dart';
 class AppTheme {
   AppTheme._();
 
-  static ThemeData light() {
-    return _buildTheme(
-      colorScheme: AppColors.lightColorScheme,
-      brightness: Brightness.light,
-    );
-  }
+  static ThemeData light() => AppColors.using(
+      Brightness.light,
+      () => _buildTheme(
+            colorScheme: AppColors.lightColorScheme,
+            brightness: Brightness.light,
+          ));
 
-  static ThemeData dark() {
-    return _buildTheme(
-      colorScheme: AppColors.darkColorScheme,
-      brightness: Brightness.dark,
-    );
-  }
+  static ThemeData dark() => AppColors.using(
+      Brightness.dark,
+      () => _buildTheme(
+            colorScheme: AppColors.darkColorScheme,
+            brightness: Brightness.dark,
+          ));
 
   static ThemeData _buildTheme({
     required ColorScheme colorScheme,
@@ -32,8 +32,10 @@ class AppTheme {
       colorScheme: colorScheme,
       brightness: brightness,
       textTheme: textTheme,
-      scaffoldBackgroundColor:
-          brightness == Brightness.light ? AppColors.background : colorScheme.surface,
+      // The canvas behind cards: bone in light, near-black green in dark.
+      scaffoldBackgroundColor: brightness == Brightness.light
+          ? const Color(0xFFF2EEE6)
+          : const Color(0xFF101714),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
@@ -145,7 +147,8 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: colorScheme.inverseSurface,
-        contentTextStyle: AppTypography.chip.copyWith(color: colorScheme.onInverseSurface),
+        contentTextStyle:
+            AppTypography.chip.copyWith(color: colorScheme.onInverseSurface),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusTile),
         ),

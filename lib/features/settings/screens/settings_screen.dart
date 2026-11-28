@@ -6,6 +6,8 @@ import '../../../app/route_constants.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/widgets/standard_app_header.dart';
+import '../../../core/state/theme_provider.dart';
+import '../widgets/appearance_sheet.dart';
 import '../widgets/settings_item.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -62,6 +64,13 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1, indent: 76),
                 SettingsItem(
+                  icon: Icons.dark_mode_outlined,
+                  title: 'Appearance',
+                  subtitle: themeModeLabels[ref.watch(themeModeProvider)]!,
+                  onTap: () => showAppearanceSheet(context, ref),
+                ),
+                const Divider(height: 1, indent: 76),
+                SettingsItem(
                   icon: Icons.card_giftcard_outlined,
                   title: 'Invite Friends',
                   subtitle: 'Share Health Keeper with loved ones',
@@ -82,8 +91,7 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _confirmSignOut(context, ref),
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.all(AppDimens.spacingXL),
+                  padding: const EdgeInsets.all(AppDimens.spacingXL),
                   child: Text(
                     'Health Keeper • Made with love for your wellness',
                     style: theme.textTheme.bodySmall?.copyWith(

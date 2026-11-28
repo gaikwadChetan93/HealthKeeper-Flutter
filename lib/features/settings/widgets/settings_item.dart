@@ -48,7 +48,7 @@ class SettingsItem extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 18, color: AppColors.textFaint),
+            Icon(Icons.chevron_right, size: 18, color: AppColors.textFaint),
           ],
         ),
       ),

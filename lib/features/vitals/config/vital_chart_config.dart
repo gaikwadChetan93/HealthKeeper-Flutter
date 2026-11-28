@@ -29,41 +29,41 @@ class VitalChartConfig {
     this.isDualChart = false,
   });
 
-  static const bloodPressure = VitalChartConfig(
-    title: 'Blood Pressure',
-    unit: 'mmHg',
-    trendLabel: 'BP Trend',
-    healthZones: HealthZoneDefinitions.bloodPressureSystolic,
-    secondaryHealthZones: HealthZoneDefinitions.bloodPressureDiastolic,
-    isDualChart: true,
-    emptyStateMessage: 'Start tracking your blood pressure to see trends',
-  );
+  static VitalChartConfig get bloodPressure => VitalChartConfig(
+        title: 'Blood Pressure',
+        unit: 'mmHg',
+        trendLabel: 'BP Trend',
+        healthZones: HealthZoneDefinitions.bloodPressureSystolic,
+        secondaryHealthZones: HealthZoneDefinitions.bloodPressureDiastolic,
+        isDualChart: true,
+        emptyStateMessage: 'Start tracking your blood pressure to see trends',
+      );
 
-  static const bloodGlucose = VitalChartConfig(
-    title: 'Blood Glucose',
-    unit: 'mg/dL',
-    trendLabel: 'Glucose Trend',
-    decimalPlaces: 1,
-    healthZones: HealthZoneDefinitions.bloodGlucose,
-    emptyStateMessage: 'Start tracking your blood glucose to see trends',
-  );
+  static VitalChartConfig get bloodGlucose => VitalChartConfig(
+        title: 'Blood Glucose',
+        unit: 'mg/dL',
+        trendLabel: 'Glucose Trend',
+        decimalPlaces: 1,
+        healthZones: HealthZoneDefinitions.bloodGlucose,
+        emptyStateMessage: 'Start tracking your blood glucose to see trends',
+      );
 
-  static const heartRate = VitalChartConfig(
-    title: 'Heart Rate',
-    unit: 'bpm',
-    trendLabel: 'Heart Rate Trend',
-    healthZones: HealthZoneDefinitions.heartRate,
-    emptyStateMessage: 'Start tracking your heart rate to see trends',
-  );
+  static VitalChartConfig get heartRate => VitalChartConfig(
+        title: 'Heart Rate',
+        unit: 'bpm',
+        trendLabel: 'Heart Rate Trend',
+        healthZones: HealthZoneDefinitions.heartRate,
+        emptyStateMessage: 'Start tracking your heart rate to see trends',
+      );
 
-  static const oxygenSaturation = VitalChartConfig(
-    title: 'Oxygen Saturation',
-    unit: '%',
-    trendLabel: 'SpO2 Trend',
-    decimalPlaces: 1,
-    healthZones: HealthZoneDefinitions.oxygenSaturation,
-    emptyStateMessage: 'Start tracking your SpO2 to see trends',
-  );
+  static VitalChartConfig get oxygenSaturation => VitalChartConfig(
+        title: 'Oxygen Saturation',
+        unit: '%',
+        trendLabel: 'SpO2 Trend',
+        decimalPlaces: 1,
+        healthZones: HealthZoneDefinitions.oxygenSaturation,
+        emptyStateMessage: 'Start tracking your SpO2 to see trends',
+      );
 
   static const weight = VitalChartConfig(
     title: 'Weight',

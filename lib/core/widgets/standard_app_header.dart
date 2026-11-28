@@ -43,7 +43,7 @@ class StandardAppHeader extends StatelessWidget {
           ),
           if (actions != null)
             IconTheme.merge(
-              data: const IconThemeData(color: AppColors.textMuted5),
+              data: IconThemeData(color: AppColors.textMuted5),
               child: Row(mainAxisSize: MainAxisSize.min, children: actions!),
             ),
         ],
@@ -61,7 +61,7 @@ class _RoundIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      shape: const CircleBorder(side: BorderSide(color: AppColors.border)),
+      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
