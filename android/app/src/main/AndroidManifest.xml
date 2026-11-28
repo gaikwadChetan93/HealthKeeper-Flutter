@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app reads and saves all health records through the Health Keeper API. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- App lock: fingerprint / face, falling back to the phone's PIN or pattern. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="health_keeper"
         android:name="${applicationName}"

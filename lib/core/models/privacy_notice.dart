@@ -4,6 +4,7 @@ class PrivacyNotice {
   final String policyVersion;
   final String controller;
   final String? contactEmail;
+  final String? grievanceOfficer;
   final String dataLocation;
   final String summary;
   final List<({String data, String purpose})> items;
@@ -20,6 +21,7 @@ class PrivacyNotice {
     required this.policyVersion,
     required this.controller,
     required this.contactEmail,
+    this.grievanceOfficer,
     required this.dataLocation,
     required this.summary,
     required this.items,
@@ -35,6 +37,7 @@ class PrivacyNotice {
         policyVersion: j['policy_version'] as String,
         controller: j['controller'] as String,
         contactEmail: j['contact_email'] as String?,
+        grievanceOfficer: j['grievance_officer'] as String?,
         dataLocation: j['data_location'] as String,
         summary: j['summary'] as String,
         items: [
