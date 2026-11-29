@@ -93,7 +93,8 @@ class GenericDetailScreen extends ConsumerWidget {
       icon: Icons.delete_outline_rounded,
       title: 'Delete this record?',
       message:
-          'This record will be removed permanently for this family member.',
+          'It disappears from the app now and is removed from our servers within 30 days. '
+          'This can’t be undone.',
       confirmLabel: 'Delete',
       destructive: true,
     );

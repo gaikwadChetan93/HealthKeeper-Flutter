@@ -32,6 +32,10 @@ class VitalSummaryCard extends StatelessWidget {
     final primary = summary.metrics.first;
     final decimals = config?.decimalPlaces ?? 1;
     final zones = config?.healthZones;
+    // Blood pressure: the diastolic counts too (the reading takes the higher category).
+    final second = summary.metrics.length > 1 ? summary.metrics[1] : null;
+    final secondLatest =
+        second == null ? null : summary.latestValues[second.key];
     final latest = summary.latestValues[primary.key];
     final sparkValues = [
       for (final p in summary.sparkline) p.values[primary.key],
@@ -137,6 +141,8 @@ class VitalSummaryCard extends StatelessWidget {
                             zones: zones,
                             value: latest,
                             compact: true,
+                            secondaryZones: config?.secondaryHealthZones,
+                            secondaryValue: secondLatest,
                           ),
                       ],
                     ),

@@ -19,8 +19,11 @@ Future<void> showAddLabChoice(
 ) {
   return showModalBottomSheet<void>(
     context: context,
+    // Above the tab bar, and scrolls at large text sizes instead of overflowing.
+    useRootNavigator: true,
+    isScrollControlled: true,
     builder: (c) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -150,6 +153,7 @@ Future<void> uploadLabReport(
     builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
+        scrollable: true,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCardM),
         ),

@@ -189,6 +189,8 @@ class _ModuleListTile extends StatelessWidget {
               child: Icon(config.icon, color: colors.iconTint, size: 22),
             ),
             const SizedBox(width: 13),
+            // The count sits under the description, so the name has the full width
+            // and never breaks mid-word at large text sizes.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,35 +200,32 @@ class _ModuleListTile extends StatelessWidget {
                   Text(
                     config.shortDescription,
                     style: AppTypography.caption,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 108),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: (count ?? 0) > 0
-                      ? AppColors.primaryContainer
-                      : AppColors.surfaceMuted,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-                ),
-                child: Text(
-                  countText,
-                  style: AppTypography.captionSmall.copyWith(
-                    color: (count ?? 0) > 0
-                        ? AppColors.primaryDark
-                        : AppColors.textMuted,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 6),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: (count ?? 0) > 0
+                          ? AppColors.primaryContainer
+                          : AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                    ),
+                    child: Text(
+                      countText,
+                      style: AppTypography.captionSmall.copyWith(
+                        color: (count ?? 0) > 0
+                            ? AppColors.primaryDark
+                            : AppColors.textMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                ],
               ),
             ),
             const SizedBox(width: 4),

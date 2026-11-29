@@ -22,6 +22,7 @@ Future<bool> showHkConfirmDialog(
       final accentBg = destructive ? AppColors.errorBg : AppColors.primarySoft;
 
       return AlertDialog(
+        scrollable: true,
         contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimens.radiusCardL),

@@ -69,7 +69,7 @@ class _PrivacyContactScreenState extends ConsumerState<PrivacyContactScreen> {
     return Scaffold(
       body: Column(children: [
         StandardAppHeader(
-            title: 'Contact Us About Privacy', onBack: () => context.pop()),
+            title: 'Privacy Contact', onBack: () => context.pop()),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(AppDimens.spacingL),

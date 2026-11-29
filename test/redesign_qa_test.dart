@@ -222,6 +222,8 @@ void main() {
       ('small scaled 1.35x', const Size(360, 640), 1.35),
       ('standard 412x915', const Size(412, 915), 1.0),
       ('large 600x960', const Size(600, 960), 1.2),
+      // Android's largest font size.
+      ('largest text 2.0x', const Size(360, 800), 2.0),
     ];
 
     final screens = <(String, Widget Function())>[

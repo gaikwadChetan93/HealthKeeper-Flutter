@@ -72,7 +72,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       context: context,
       isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,

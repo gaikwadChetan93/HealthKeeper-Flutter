@@ -10,6 +10,15 @@ enum HealthZoneStatus {
   criticalHigh,
 }
 
+extension HealthZoneSeverity on HealthZoneStatus {
+  /// 0 normal, 1 a little out, 2 well out of range (either direction).
+  int get severity => switch (this) {
+        HealthZoneStatus.normal => 0,
+        HealthZoneStatus.warningLow || HealthZoneStatus.warningHigh => 1,
+        HealthZoneStatus.criticalLow || HealthZoneStatus.criticalHigh => 2,
+      };
+}
+
 class HealthZone {
   final HealthZoneStatus status;
   final double min;
@@ -54,9 +63,19 @@ class VitalHealthZones {
 class HealthZoneDefinitions {
   HealthZoneDefinitions._();
 
+  /// Blood pressure categories of the 2024 ESC Guidelines for the management of
+  /// elevated blood pressure and hypertension: non-elevated <120/<70, elevated
+  /// 120–139 or 70–89, hypertension ≥140 or ≥90. A reading is in the higher of
+  /// its two categories. "Low" (<90/<60) is the usual clinical cut-off for low
+  /// blood pressure, not an ESC category.
+  static const bloodPressureSource =
+      'Blood pressure zones follow the 2024 European Society of Cardiology (ESC) guidelines; '
+      '"low" is below 90/60.';
+
   static const bloodPressureSystolic = VitalHealthZones(
     vitalName: 'Systolic Blood Pressure',
     unit: 'mmHg',
+    description: bloodPressureSource,
     zones: [
       HealthZone(
         status: HealthZoneStatus.criticalLow,
@@ -92,6 +111,7 @@ class HealthZoneDefinitions {
   static const bloodPressureDiastolic = VitalHealthZones(
     vitalName: 'Diastolic Blood Pressure',
     unit: 'mmHg',
+    description: bloodPressureSource,
     zones: [
       HealthZone(
         status: HealthZoneStatus.criticalLow,
@@ -103,13 +123,13 @@ class HealthZoneDefinitions {
       HealthZone(
         status: HealthZoneStatus.normal,
         min: 60,
-        max: 79,
+        max: 69,
         color: AppColors.zoneNormal,
         label: 'Normal',
       ),
       HealthZone(
         status: HealthZoneStatus.warningHigh,
-        min: 80,
+        min: 70,
         max: 89,
         color: AppColors.zoneWarning,
         label: 'Elevated',

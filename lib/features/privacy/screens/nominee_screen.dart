@@ -130,9 +130,9 @@ class _NomineeScreenState extends ConsumerState<NomineeScreen> {
                   TextField(
                       controller: _relation,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: dec(
-                          'Relation to you * (e.g. spouse, brother)',
-                          'relation')),
+                      onChanged: (_) => clear('relation'),
+                      decoration: dec('Relation to you *', 'relation',
+                          hint: 'e.g. spouse, brother')),
                   const SizedBox(height: AppDimens.spacingM),
                   TextField(
                       controller: _email,

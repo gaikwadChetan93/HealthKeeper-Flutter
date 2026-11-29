@@ -159,7 +159,8 @@ class ReviewFormState extends ConsumerState<ReviewForm> {
         ReviewNotices(
             extracted: ex,
             memberName: member?.name,
-            fileName: widget.upload.fileName),
+            fileName: widget.upload.fileName,
+            toCheck: _entries.where((e) => e.needsReview).length),
         AppDatePickerField(
           label: 'Report date',
           required: true,
