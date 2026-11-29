@@ -29,8 +29,14 @@ void main() {
   });
 
   test('consent comes first, then the profile, then the app', () {
-    expect(authRedirect(AuthState(AuthStatus.signedIn, me: _me(consent: false)), Routes.home), Routes.consent);
-    expect(authRedirect(AuthState(AuthStatus.signedIn, me: _me(selfId: null)), Routes.home), Routes.createProfile);
+    expect(
+        authRedirect(AuthState(AuthStatus.signedIn, me: _me(consent: false)),
+            Routes.home),
+        Routes.consent);
+    expect(
+        authRedirect(
+            AuthState(AuthStatus.signedIn, me: _me(selfId: null)), Routes.home),
+        Routes.createProfile);
     final ready = AuthState(AuthStatus.signedIn, me: _me());
     expect(authRedirect(ready, Routes.signIn), Routes.home);
     expect(authRedirect(ready, '/health/weight/m1'), isNull);

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimens.dart';
+import '../../app/theme/app_typography.dart';
+import 'hk_card.dart';
+import 'hk_primary_button.dart';
 
-/// Shown when something couldn't be loaded, with a way to try again.
+/// Shown when data fails to load, with an accessible retry action.
 class LoadErrorView extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
@@ -11,21 +15,53 @@ class LoadErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppDimens.spacingXL),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.cloud_off_outlined,
-                size: 48, color: theme.colorScheme.onSurfaceVariant),
-            const SizedBox(height: AppDimens.spacingM),
-            Text('$error',
-                textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: AppDimens.spacingL),
-            OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
-          ],
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: HkCard(
+            large: true,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    color: AppColors.errorBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.cloud_off_rounded,
+                    size: 28,
+                    color: AppColors.error,
+                  ),
+                ),
+                const SizedBox(height: AppDimens.spacingL),
+                Text(
+                  'Unable to load right now',
+                  style: AppTypography.sectionTitle,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$error',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySecondary,
+                ),
+                const SizedBox(height: AppDimens.spacingXL),
+                HkPrimaryButton(
+                  label: 'Try again',
+                  icon: Icons.refresh_rounded,
+                  secondary: true,
+                  expand: false,
+                  onPressed: onRetry,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

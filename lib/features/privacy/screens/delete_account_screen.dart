@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
 /// Deletes the whole account. Every device is signed out at once; the data is
 /// removed from the servers after 30 days, and signing in before then offers
-/// to restore it. To remove one family member, use Edit member → Delete.
+/// to restore it.
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -37,17 +41,19 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       _deleting = true;
       _error = null;
     });
-    // The app's messenger outlives this screen, which closes once signed out.
     final messenger = ScaffoldMessenger.of(context);
     try {
       final purgeAfter = await ref.read(authProvider.notifier).deleteAccount();
-      messenger.showSnackBar(SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 8),
-        content: Text(
-            'Your account is deleted. Everything will be removed for good on '
-            '${DateFormat('d MMMM yyyy').format(purgeAfter)}. Sign in before then to restore it.'),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 8),
+          content: Text(
+            'Your account is scheduled for deletion. Everything will be removed for good on '
+            '${DateFormat('d MMMM yyyy').format(purgeAfter)}. Sign in before then to restore it.',
+          ),
+        ),
+      );
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     } finally {
@@ -57,129 +63,132 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final ready = _typed.trim() == 'DELETE' && !_deleting;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
-              title: 'Delete Account', onBack: () => context.pop()),
+            title: 'Delete Account',
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppDimens.spacingXL),
               children: [
-                Icon(Icons.warning_amber_rounded,
-                    size: 64, color: scheme.error),
+                Center(
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: const BoxDecoration(
+                      color: AppColors.errorBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 36,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: AppDimens.spacingL),
-                Text('Delete your account?',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: AppDimens.spacingM),
+                Text(
+                  'Delete your account?',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.detailTitle,
+                ),
+                const SizedBox(height: 8),
                 Text(
                   'You’ll be signed out on every device straight away. Everything is removed '
                   'from our servers after 30 days. Until then you can restore your account by '
                   'signing in again.',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+                  style: AppTypography.body,
                 ),
-                const SizedBox(height: AppDimens.spacingXL),
-                _DeletedList(items: _deleted),
+                const SizedBox(height: AppDimens.spacingL),
+                HkCard(
+                  color: AppColors.errorBg,
+                  borderColor: AppColors.errorBorder,
+                  showShadow: false,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'WHAT WILL BE DELETED',
+                        style: AppTypography.eyebrow.copyWith(
+                          color: AppColors.error,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      for (final item in _deleted)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 7),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.close_rounded,
+                                size: 17,
+                                color: AppColors.error,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  item,
+                                  style: AppTypography.bodySecondary.copyWith(
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: AppDimens.spacingM),
                 Text(
-                  'Only want to remove one family member? Open them from Family and choose Delete.',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+                  'Only want to remove one family member? Open Family Members and choose Delete on their profile.',
+                  style: AppTypography.caption,
                 ),
-                const SizedBox(height: AppDimens.spacingXL),
+                const SizedBox(height: AppDimens.spacingL),
                 TextField(
                   enabled: !_deleting,
                   autocorrect: false,
                   textCapitalization: TextCapitalization.characters,
                   decoration: const InputDecoration(
-                      labelText: 'Type DELETE to confirm'),
+                    labelText: 'Type DELETE to confirm',
+                  ),
                   onChanged: (v) => setState(() => _typed = v),
                 ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppDimens.spacingM),
-                    child: Text(_error!, style: TextStyle(color: scheme.error)),
+                    child: Text(
+                      _error!,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.error,
+                      ),
+                    ),
                   ),
                 const SizedBox(height: AppDimens.spacingXL),
-                FilledButton(
+                HkPrimaryButton(
+                  label: 'Delete My Account',
+                  destructive: true,
+                  loading: _deleting,
                   onPressed: ready ? _delete : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: scheme.error,
-                    foregroundColor: scheme.onError,
-                    padding: const EdgeInsets.symmetric(
-                        vertical: AppDimens.spacingL),
-                  ),
-                  child: _deleting
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: scheme.onError))
-                      : const Text('Delete My Account'),
                 ),
                 const SizedBox(height: AppDimens.spacingM),
-                OutlinedButton(
+                HkPrimaryButton(
+                  label: 'Cancel',
+                  secondary: true,
                   onPressed: _deleting ? null : () => context.pop(),
-                  style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: AppDimens.spacingL)),
-                  child: const Text('Cancel'),
                 ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DeletedList extends StatelessWidget {
-  final List<String> items;
-
-  const _DeletedList({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      color: scheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimens.spacingL),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('What will be deleted',
-                style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onErrorContainer)),
-            const SizedBox(height: AppDimens.spacingM),
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppDimens.spacingS),
-                child: Row(
-                  children: [
-                    Icon(Icons.close, size: 18, color: scheme.onErrorContainer),
-                    const SizedBox(width: AppDimens.spacingM),
-                    Expanded(
-                      child: Text(item,
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: scheme.onErrorContainer)),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

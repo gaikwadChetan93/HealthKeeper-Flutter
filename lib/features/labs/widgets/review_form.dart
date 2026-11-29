@@ -11,6 +11,7 @@ import '../../../core/state/lab_providers.dart';
 import '../../../core/state/lab_upload_providers.dart';
 import '../../../core/widgets/app_date_picker_field.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import 'result_entry_card.dart';
 import 'review_notices.dart';
@@ -182,22 +183,19 @@ class ReviewFormState extends ConsumerState<ReviewForm> {
                 e.printed == null ? null : (v) => setState(() => e.include = v),
           ),
         ],
-        OutlinedButton.icon(
+        HkPrimaryButton(
+          label: 'Add a test that was missed',
+          icon: Icons.add_rounded,
+          secondary: true,
           onPressed: _saving ? null : _addTest,
-          icon: const Icon(Icons.add),
-          label: const Text('Add a test that was missed'),
         ),
         UnrecognisedList(lines: ex.unrecognised),
         const SizedBox(height: 16),
-        FilledButton(
+        HkPrimaryButton(
+          label:
+              'Save ${_included.length} result${_included.length == 1 ? '' : 's'}',
+          loading: _saving,
           onPressed: _saving ? null : _save,
-          child: _saving
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(
-                  'Save ${_included.length} result${_included.length == 1 ? '' : 's'}'),
         ),
         const SizedBox(height: 32),
       ],

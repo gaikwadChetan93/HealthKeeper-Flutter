@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_dimens.dart';
+import '../../app/theme/app_shadows.dart';
 import '../../app/theme/app_typography.dart';
 
-/// A single "field row" in the redesigned record form: a small uppercase
-/// label with the value beneath it, no visible box — the surrounding
-/// [HkCard] plus a bottom divider (drawn by the parent list) supplies the
-/// boxed look, matching the design's field-list card.
-class AppTextField extends StatelessWidget {
+/// Clean white framed text input with uppercase clinical label and error border.
+class AppTextField extends StatefulWidget {
   final String label;
   final String? value;
   final String? errorText;
@@ -36,33 +35,97 @@ class AppTextField extends StatelessWidget {
   });
 
   @override
+  State<AppTextField> createState() => _AppTextFieldState();
+}
+
+class _AppTextFieldState extends State<AppTextField> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      initialValue: value,
-      style: AppTypography.cardTitle.copyWith(fontSize: 15, height: 1.4),
-      decoration: InputDecoration(
-        labelText: required ? '${label.toUpperCase()} *' : label.toUpperCase(),
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelStyle: AppTypography.fieldLabel,
-        floatingLabelStyle: AppTypography.fieldLabel,
-        hintText: placeholder,
-        hintStyle: AppTypography.cardTitle.copyWith(color: AppColors.textFaint, fontWeight: FontWeight.w400),
-        errorText: errorText,
-        errorStyle: AppTypography.captionSmall.copyWith(color: AppColors.error),
-        suffixIcon: suffixIcon,
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        isDense: true,
-        contentPadding: const EdgeInsets.only(top: 5, bottom: 2),
-      ),
-      keyboardType: multiline ? TextInputType.multiline : keyboardType,
-      maxLines: multiline ? 3 : 1,
-      readOnly: readOnly,
-      onTap: onTap,
-      onChanged: onChanged,
+    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final borderColor = hasError
+        ? AppColors.error
+        : (_focused ? AppColors.primary : AppColors.border);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+            border: Border.all(
+              color: borderColor,
+              width: _focused || hasError ? 1.6 : 1.0,
+            ),
+            boxShadow: AppShadows.subtle,
+          ),
+          child: Focus(
+            onFocusChange: (f) {
+              if (mounted) setState(() => _focused = f);
+            },
+            child: TextFormField(
+              initialValue: widget.value,
+              style:
+                  AppTypography.cardTitle.copyWith(fontSize: 15, height: 1.4),
+              decoration: InputDecoration(
+                filled: false,
+                labelText: widget.required
+                    ? '${widget.label.toUpperCase()} *'
+                    : widget.label.toUpperCase(),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                labelStyle: AppTypography.fieldLabel.copyWith(
+                  color: hasError
+                      ? AppColors.error
+                      : (_focused ? AppColors.primary : AppColors.textMuted5),
+                ),
+                floatingLabelStyle: AppTypography.fieldLabel.copyWith(
+                  color: hasError
+                      ? AppColors.error
+                      : (_focused ? AppColors.primary : AppColors.textMuted5),
+                ),
+                hintText: widget.placeholder,
+                hintStyle: AppTypography.cardTitle.copyWith(
+                  color: AppColors.textFaint,
+                  fontWeight: FontWeight.w400,
+                ),
+                suffixIcon: widget.suffixIcon,
+                suffixIconConstraints: const BoxConstraints(
+                  minWidth: 28,
+                  minHeight: 28,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                isDense: true,
+                contentPadding: const EdgeInsets.only(top: 5, bottom: 2),
+              ),
+              keyboardType: widget.multiline
+                  ? TextInputType.multiline
+                  : widget.keyboardType,
+              maxLines: widget.multiline ? 3 : 1,
+              readOnly: widget.readOnly,
+              onTap: widget.onTap,
+              onChanged: widget.onChanged,
+            ),
+          ),
+        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(left: 6, top: 5),
+            child: Text(
+              widget.errorText!,
+              style:
+                  AppTypography.captionSmall.copyWith(color: AppColors.error),
+            ),
+          ),
+      ],
     );
   }
 }

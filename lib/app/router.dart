@@ -5,32 +5,35 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/auth_controller.dart';
 import '../core/widgets/bottom_nav_shell.dart';
 import '../features/auth/screens/consent_screen.dart';
+import '../features/auth/screens/sign_in_screen.dart';
 import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
-import '../features/auth/screens/sign_in_screen.dart';
-import '../features/home/screens/family_members_screen.dart';
-import '../features/home/screens/add_family_member_screen.dart';
-import '../features/doctors/screens/my_doctors_screen.dart';
 import '../features/doctors/screens/add_doctor_screen.dart';
 import '../features/doctors/screens/doctor_detail_screen.dart';
+import '../features/doctors/screens/my_doctors_screen.dart';
 import '../features/health_overview/screens/health_overview_screen.dart';
-import '../features/health_records/screens/generic_list_screen.dart';
-import '../features/health_records/screens/generic_form_screen.dart';
 import '../features/health_records/screens/generic_detail_screen.dart';
+import '../features/health_records/screens/generic_form_screen.dart';
+import '../features/health_records/screens/generic_list_screen.dart';
+import '../features/health_records/screens/records_hub_screen.dart';
+import '../features/home/screens/add_family_member_screen.dart';
+import '../features/home/screens/family_members_screen.dart';
+import '../features/home/screens/home_dashboard_screen.dart';
+import '../features/invite/screens/invite_friends_screen.dart';
 import '../features/labs/screens/add_lab_report_screen.dart';
 import '../features/labs/screens/lab_report_screen.dart';
 import '../features/labs/screens/lab_results_screen.dart';
 import '../features/labs/screens/lab_test_screen.dart';
 import '../features/labs/screens/review_upload_screen.dart';
 import '../features/labs/screens/upload_status_screen.dart';
-import '../features/settings/screens/settings_screen.dart';
-import '../features/vitals/screens/vital_trend_screen.dart';
-import '../features/privacy/screens/privacy_and_data_screen.dart';
 import '../features/privacy/screens/data_export_screen.dart';
 import '../features/privacy/screens/delete_account_screen.dart';
-import '../features/subscription/screens/paywall_screen.dart';
+import '../features/privacy/screens/privacy_and_data_screen.dart';
+import '../features/settings/screens/settings_screen.dart';
 import '../features/subscription/screens/manage_subscription_screen.dart';
-import '../features/invite/screens/invite_friends_screen.dart';
+import '../features/subscription/screens/paywall_screen.dart';
+import '../features/vitals/screens/vital_trend_screen.dart';
+import '../features/vitals/screens/vitals_hub_screen.dart';
 import 'route_constants.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -53,10 +56,12 @@ String? authRedirect(AuthState auth, String location) {
     case AuthStatus.signedOut:
       return _signedOutRoutes.contains(location) ? null : Routes.welcome;
     case AuthStatus.signedIn:
-      if (auth.needsConsent)
+      if (auth.needsConsent) {
         return location == Routes.consent ? null : Routes.consent;
-      if (auth.needsProfile)
+      }
+      if (auth.needsProfile) {
         return location == Routes.createProfile ? null : Routes.createProfile;
+      }
       return _setupRoutes.contains(location) ? Routes.home : null;
   }
 }
@@ -86,31 +91,45 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const AddFamilyMemberScreen(creatingSelf: true),
       ),
 
-      // Main app with bottom nav
+      // Main app with 4-tab bottom nav
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
         builder: (_, __, child) => BottomNavShell(child: child),
         routes: [
           GoRoute(
-              path: Routes.home,
-              builder: (_, __) => const FamilyMembersScreen()),
+            path: Routes.home,
+            builder: (_, __) => const HomeDashboardScreen(),
+          ),
           GoRoute(
-              path: Routes.doctors,
-              builder: (_, __) => const MyDoctorsScreen()),
+            path: Routes.records,
+            builder: (_, __) => const RecordsHubScreen(),
+          ),
           GoRoute(
-              path: Routes.settings,
-              builder: (_, __) => const SettingsScreen()),
+            path: Routes.vitals,
+            builder: (_, __) => const VitalsHubScreen(),
+          ),
+          GoRoute(
+            path: Routes.settings,
+            builder: (_, __) => const SettingsScreen(),
+          ),
         ],
       ),
 
-      // Family list on its own (opened from Settings)
+      // Family & Doctors directories
       GoRoute(
-          path: Routes.family, builder: (_, __) => const FamilyMembersScreen()),
+        path: Routes.family,
+        builder: (_, __) => const FamilyMembersScreen(),
+      ),
+      GoRoute(
+        path: Routes.doctors,
+        builder: (_, __) => const MyDoctorsScreen(),
+      ),
 
       // Family member CRUD
       GoRoute(
-          path: Routes.addFamilyMember,
-          builder: (_, __) => const AddFamilyMemberScreen()),
+        path: Routes.addFamilyMember,
+        builder: (_, __) => const AddFamilyMemberScreen(),
+      ),
       GoRoute(
         path: '/family-member/edit/:id',
         builder: (_, state) =>
@@ -119,7 +138,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Doctors
       GoRoute(
-          path: Routes.addDoctor, builder: (_, __) => const AddDoctorScreen()),
+        path: Routes.addDoctor,
+        builder: (_, __) => const AddDoctorScreen(),
+      ),
       GoRoute(
         path: '/doctor/edit/:id',
         builder: (_, state) =>
@@ -161,7 +182,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             LabReportScreen(reportId: state.pathParameters['reportId']!),
       ),
-
       GoRoute(
         path: '/lab-upload/:uploadId',
         builder: (_, state) =>
@@ -215,21 +235,26 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Settings sub-screens
       GoRoute(
-          path: Routes.privacyAndData,
-          builder: (_, __) => const PrivacyAndDataScreen()),
+        path: Routes.privacyAndData,
+        builder: (_, __) => const PrivacyAndDataScreen(),
+      ),
       GoRoute(
-          path: Routes.dataExport,
-          builder: (_, __) => const DataExportScreen()),
+        path: Routes.dataExport,
+        builder: (_, __) => const DataExportScreen(),
+      ),
       GoRoute(
-          path: Routes.deleteAccount,
-          builder: (_, __) => const DeleteAccountScreen()),
+        path: Routes.deleteAccount,
+        builder: (_, __) => const DeleteAccountScreen(),
+      ),
       GoRoute(
-          path: Routes.inviteFriends,
-          builder: (_, __) => const InviteFriendsScreen()),
+        path: Routes.inviteFriends,
+        builder: (_, __) => const InviteFriendsScreen(),
+      ),
       GoRoute(path: Routes.paywall, builder: (_, __) => const PaywallScreen()),
       GoRoute(
-          path: Routes.manageSubscription,
-          builder: (_, __) => const ManageSubscriptionScreen()),
+        path: Routes.manageSubscription,
+        builder: (_, __) => const ManageSubscriptionScreen(),
+      ),
     ],
   );
 });

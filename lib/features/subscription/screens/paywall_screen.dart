@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_shadows.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/standard_app_header.dart';
+import '../../auth/theme/hk_brand_tokens.dart';
 
 class PaywallScreen extends StatefulWidget {
   const PaywallScreen({super.key});
@@ -12,58 +18,100 @@ class PaywallScreen extends StatefulWidget {
 }
 
 class _PaywallScreenState extends State<PaywallScreen> {
-  int _selectedTier = 1; // Default to yearly
+  int _selectedTier = 1;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
-            title: 'Go Premium',
+            title: 'Health Keeper Plus',
             onBack: () => context.pop(),
           ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimens.spacingXL),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingXL,
+                AppDimens.spacingS,
+                AppDimens.spacingXL,
+                AppDimens.spacingXXL,
+              ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _PremiumBadge(),
-                  const SizedBox(height: AppDimens.spacingXL),
-                  Text(
-                    'Unlock the Full Experience',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.brandHeaderGradient,
+                      borderRadius:
+                          BorderRadius.circular(AppDimens.radiusCardL),
+                      boxShadow: AppShadows.cardLarge,
                     ),
-                    textAlign: TextAlign.center,
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: HkBrandTokens.cyanElectric.withValues(
+                              alpha: 0.16,
+                            ),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: HkBrandTokens.cyanSoft.withValues(
+                                alpha: 0.45,
+                              ),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.workspace_premium_rounded,
+                            size: 30,
+                            color: HkBrandTokens.cyanSoft,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'More Room for Your Family',
+                          style: AppTypography.detailTitle.copyWith(
+                            color: AppColors.onPrimary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Designed for growing families managing records, labs, and vitals together.',
+                          style: AppTypography.bodySecondary.copyWith(
+                            color: HkBrandTokens.textSecondary,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppDimens.spacingXXL),
+                  const SizedBox(height: 18),
                   const _FeatureCard(
-                    icon: Icons.backup_outlined,
-                    title: 'Unlimited Cloud Backups',
-                    description: 'Keep your data safe with automatic backups',
+                    icon: Icons.people_outline_rounded,
+                    title: 'Expanded Family Profiles',
+                    description:
+                        'Add more family members under one shared vault',
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
+                  const SizedBox(height: 10),
                   const _FeatureCard(
-                    icon: Icons.people_outline,
-                    title: 'Unlimited Family Members',
-                    description: 'Track health for your entire family',
+                    icon: Icons.biotech_outlined,
+                    title: 'Lab Report PDF Extraction',
+                    description:
+                        'Organise multi-test lab reports and track trends',
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
+                  const SizedBox(height: 10),
                   const _FeatureCard(
-                    icon: Icons.insights_outlined,
-                    title: 'Advanced Analytics',
-                    description: 'Detailed health trends and insights',
+                    icon: Icons.show_chart_rounded,
+                    title: 'Long-Term Vital Trends',
+                    description:
+                        'Follow blood pressure, glucose, weight, and more',
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
-                  const _FeatureCard(
-                    icon: Icons.attach_file_outlined,
-                    title: 'Document Attachments',
-                    description: 'Attach reports, prescriptions, and more',
-                  ),
-                  const SizedBox(height: AppDimens.spacingXXL),
+                  const SizedBox(height: 22),
                   _PricingTile(
                     title: 'Monthly',
                     price: '\$4.99',
@@ -71,7 +119,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     isSelected: _selectedTier == 0,
                     onTap: () => setState(() => _selectedTier = 0),
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
+                  const SizedBox(height: 10),
                   _PricingTile(
                     title: 'Yearly',
                     price: '\$29.99',
@@ -80,7 +128,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     isSelected: _selectedTier == 1,
                     onTap: () => setState(() => _selectedTier = 1),
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
+                  const SizedBox(height: 10),
                   _PricingTile(
                     title: 'Lifetime',
                     price: '\$79.99',
@@ -89,43 +137,23 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     isSelected: _selectedTier == 2,
                     onTap: () => setState(() => _selectedTier = 2),
                   ),
-                  const SizedBox(height: AppDimens.spacingXXL),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Purchase flow coming soon!'),
+                  const SizedBox(height: 22),
+                  HkPrimaryButton(
+                    label: 'Purchases Coming Soon',
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Google Play Billing is not enabled in this preview build yet.',
                           ),
-                        );
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF7C4DFF),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppDimens.spacingL,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppDimens.radiusM),
-                        ),
-                      ),
-                      child: const Text(
-                        'Continue',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: AppDimens.spacingM),
+                  const SizedBox(height: 10),
                   Text(
-                    'Cancel anytime. Restore purchases available.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                    'Preview pricing shown. Billing integration launches in a future release.',
+                    style: AppTypography.caption,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -133,38 +161,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PremiumBadge extends StatelessWidget {
-  const _PremiumBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7C4DFF), Color(0xFFE040FB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF7C4DFF).withValues(alpha:0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: const Icon(
-        Icons.workspace_premium,
-        size: 48,
-        color: Colors.white,
       ),
     );
   }
@@ -183,48 +179,32 @@ class _FeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppDimens.spacingL),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: const Color(0xFF7C4DFF).withValues(alpha:0.1),
-                borderRadius: BorderRadius.circular(AppDimens.radiusS),
-              ),
-              child: Icon(
-                icon,
-                color: const Color(0xFF7C4DFF),
-              ),
+    return HkCard(
+      padding: const EdgeInsets.all(14),
+      showShadow: false,
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: AppColors.primaryContainer,
+              borderRadius: BorderRadius.circular(11),
             ),
-            const SizedBox(width: AppDimens.spacingL),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    description,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+            child: Icon(icon, color: AppColors.primary),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppTypography.cardTitle),
+                const SizedBox(height: 2),
+                Text(description, style: AppTypography.caption),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -249,87 +229,61 @@ class _PricingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const accentColor = Color(0xFF7C4DFF);
-
-    return InkWell(
+    return HkCard(
+      color: isSelected ? AppColors.primarySoft : AppColors.surface,
+      borderColor: isSelected ? AppColors.primary : AppColors.border,
+      showShadow: isSelected,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimens.radiusM),
-      child: Container(
-        padding: const EdgeInsets.all(AppDimens.spacingL),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDimens.radiusM),
-          border: Border.all(
-            color: isSelected ? accentColor : theme.colorScheme.outlineVariant,
-            width: isSelected ? 2 : 1,
+      child: Row(
+        children: [
+          Icon(
+            isSelected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: isSelected ? AppColors.primary : AppColors.textMuted,
           ),
-          color: isSelected ? accentColor.withValues(alpha:0.05) : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: isSelected
-                  ? accentColor
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: AppDimens.spacingL),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        title,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(title, style: AppTypography.cardTitle),
+                if (badge != null)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                    ),
+                    child: Text(
+                      badge!,
+                      style: AppTypography.captionSmall.copyWith(
+                        color: AppColors.primaryDark,
+                        fontWeight: FontWeight.w700,
                       ),
-                      if (badge != null) ...[
-                        const SizedBox(width: AppDimens.spacingS),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppDimens.spacingS,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE040FB).withValues(alpha:0.15),
-                            borderRadius:
-                                BorderRadius.circular(AppDimens.radiusS),
-                          ),
-                          child: Text(
-                            badge!,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFFE040FB),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
-                ],
-              ),
+              ],
             ),
-            Text(
-              price,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isSelected ? accentColor : null,
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                price,
+                style: AppTypography.metricSmall.copyWith(
+                  color: isSelected ? AppColors.primaryDark : AppColors.ink,
+                ),
               ),
-            ),
-            const SizedBox(width: AppDimens.spacingXS),
-            Text(
-              period,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+              Text(period, style: AppTypography.captionSmall),
+            ],
+          ),
+        ],
       ),
     );
   }

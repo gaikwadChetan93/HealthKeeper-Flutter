@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../app/theme/vital_module_colors.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/config/module_registry.dart';
 import '../../../core/models/domain_config.dart';
@@ -12,6 +15,9 @@ import '../../../core/models/field_descriptor.dart';
 import '../../../core/models/record_item.dart';
 import '../../../core/records/record_format.dart';
 import '../../../core/state/api_providers.dart';
+import '../../../core/widgets/active_member_bar.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_confirm_dialog.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../widgets/timeline_item.dart';
@@ -20,8 +26,11 @@ class GenericDetailScreen extends ConsumerWidget {
   final String moduleKey;
   final String recordId;
 
-  const GenericDetailScreen(
-      {super.key, required this.moduleKey, required this.recordId});
+  const GenericDetailScreen({
+    super.key,
+    required this.moduleKey,
+    required this.recordId,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,6 +42,7 @@ class GenericDetailScreen extends ConsumerWidget {
     final loaded = record.valueOrNull;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
@@ -41,12 +51,18 @@ class GenericDetailScreen extends ConsumerWidget {
             actions: [
               if (loaded != null) ...[
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined, color: Colors.white),
+                  tooltip: 'Edit record',
+                  icon: const Icon(Icons.edit_outlined, color: AppColors.ink),
                   onPressed: () => context.push(
-                      Routes.healthEdit(moduleKey, loaded.memberId, loaded.id)),
+                    Routes.healthEdit(moduleKey, loaded.memberId, loaded.id),
+                  ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.white),
+                  tooltip: 'Delete record',
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                  ),
                   onPressed: () => _confirmDelete(context, ref, loaded),
                 ),
               ],
@@ -56,8 +72,9 @@ class GenericDetailScreen extends ConsumerWidget {
             child: record.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => LoadErrorView(
-                  error: e,
-                  onRetry: () => ref.invalidate(recordProvider(recordId))),
+                error: e,
+                onRetry: () => ref.invalidate(recordProvider(recordId)),
+              ),
               data: (r) => _RecordDetails(config: config, record: r),
             ),
           ),
@@ -67,26 +84,20 @@ class GenericDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, RecordItem record) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Record'),
-        content: const Text('Are you sure you want to delete this record?'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(ctx).colorScheme.error),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    BuildContext context,
+    WidgetRef ref,
+    RecordItem record,
+  ) async {
+    final ok = await showHkConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'Delete this record?',
+      message:
+          'This record will be removed permanently for this family member.',
+      confirmLabel: 'Delete',
+      destructive: true,
     );
-    if (ok != true || !context.mounted) return;
+    if (!ok || !context.mounted) return;
     try {
       await ref.read(recordActionsProvider).delete(record);
       if (!context.mounted) return;
@@ -98,85 +109,144 @@ class GenericDetailScreen extends ConsumerWidget {
   }
 }
 
-class _RecordDetails extends StatelessWidget {
+class _RecordDetails extends ConsumerWidget {
   final DomainConfig config;
   final RecordItem record;
 
   const _RecordDetails({required this.config, required this.record});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = VitalModuleColors.getColors(config.domainKey);
+    final member = ref.watch(memberProvider(record.memberId));
+    final members = ref.watch(membersProvider).valueOrNull ?? const [];
+    final colorIndex =
+        members.indexWhere((m) => m.id == record.memberId).clamp(0, 99);
     final shown = config.fields
         .where(
-            (f) => f is! FileFieldDescriptor && record.payload[f.key] != null)
+          (f) => f is! FileFieldDescriptor && record.payload[f.key] != null,
+        )
         .toList();
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppDimens.spacingL),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimens.spacingL),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer
-                          .withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusS),
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.spacingL,
+        AppDimens.spacingS,
+        AppDimens.spacingL,
+        AppDimens.spacingXXL,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (member != null) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActiveMemberContextPill(
+                member: member,
+                colorIndex: colorIndex,
+              ),
+            ),
+            const SizedBox(height: AppDimens.spacingM),
+          ],
+          HkCard(
+            large: true,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: colors.backgroundColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child:
+                          Icon(config.icon, color: colors.iconTint, size: 25),
                     ),
-                    child: Icon(config.icon, color: theme.colorScheme.primary),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            RecordFormat.title(config, record),
+                            style: AppTypography.detailTitle,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${config.domainName} · ${DateFormat('d MMM yyyy').format(record.recordDate)}',
+                            style: AppTypography.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                const Divider(),
+                const SizedBox(height: 16),
+                for (var i = 0; i < shown.length; i++)
+                  TimelineItem(
+                    label: shown[i].label,
+                    value: RecordFormat.display(
+                      shown[i],
+                      record.payload[shown[i].key],
+                    ),
+                    isLast: i == shown.length - 1,
                   ),
-                  const SizedBox(width: AppDimens.spacingM),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                if (record.doctorId != null) ...[
+                  const Divider(height: 24),
+                  HkCard(
+                    color: AppColors.blueSoft,
+                    borderColor: const Color(0xFFBFDBFE),
+                    showShadow: false,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    onTap: () => context.push(
+                      Routes.doctorDetail(record.doctorId!),
+                    ),
+                    child: Row(
                       children: [
-                        Text(RecordFormat.title(config, record),
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
-                        Text(config.domainName,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
+                        const Icon(
+                          Icons.medical_services_outlined,
+                          size: 20,
+                          color: AppColors.blueAccent,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'View linked doctor profile & visits',
+                            style: AppTypography.cardTitle.copyWith(
+                              fontSize: 13.5,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.blueAccent,
+                        ),
                       ],
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppDimens.spacingXL),
-              const Divider(),
-              const SizedBox(height: AppDimens.spacingL),
-              for (final f in shown)
-                TimelineItem(
-                    label: f.label,
-                    value: RecordFormat.display(f, record.payload[f.key])),
-              if (record.doctorId != null)
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () =>
-                        context.push(Routes.doctorDetail(record.doctorId!)),
-                    icon: const Icon(Icons.medical_services_outlined, size: 18),
-                    label: const Text('Open doctor'),
-                  ),
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 10),
+                Text(
+                  'Added ${DateFormat('dd MMM yyyy, hh:mm a').format(record.createdAt)}'
+                  '${record.version > 1 ? ' · Updated ${DateFormat('dd MMM yyyy, hh:mm a').format(record.updatedAt)}' : ''}',
+                  style: AppTypography.captionSmall,
                 ),
-              const SizedBox(height: AppDimens.spacingL),
-              const Divider(),
-              const SizedBox(height: AppDimens.spacingS),
-              Text(
-                'Added ${DateFormat('dd MMM yyyy, hh:mm a').format(record.createdAt)}'
-                '${record.version > 1 ? ' • Updated ${DateFormat('dd MMM yyyy, hh:mm a').format(record.updatedAt)}' : ''}',
-                style: theme.textTheme.labelSmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

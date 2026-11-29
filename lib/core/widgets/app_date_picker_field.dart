@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_dimens.dart';
+import '../../app/theme/app_shadows.dart';
 import '../../app/theme/app_typography.dart';
 
+/// Clean white framed date/time picker field matching [AppTextField].
 class AppDatePickerField extends StatelessWidget {
   final String label;
   final DateTime? value;
@@ -12,11 +15,7 @@ class AppDatePickerField extends StatelessWidget {
   final bool allowFuture;
   final bool allowPast;
   final bool includeTime;
-
-  /// Where the picker opens when nothing is chosen yet (default: today).
   final DateTime? initialPickerDate;
-
-  /// Open on year selection, e.g. for a date of birth.
   final bool startWithYear;
   final ValueChanged<DateTime?>? onChanged;
 
@@ -75,32 +74,85 @@ class AppDatePickerField extends StatelessWidget {
     final format = includeTime
         ? DateFormat('dd MMM yyyy, hh:mm a')
         : DateFormat('dd MMM yyyy');
+    final hasError = errorText != null && errorText!.isNotEmpty;
+    final display = value != null ? format.format(value!) : null;
 
-    return TextFormField(
-      readOnly: true,
-      style: AppTypography.cardTitle.copyWith(fontSize: 15, height: 1.4),
-      decoration: InputDecoration(
-        labelText: required ? '${label.toUpperCase()} *' : label.toUpperCase(),
-        floatingLabelBehavior: FloatingLabelBehavior.always,
-        labelStyle: AppTypography.fieldLabel,
-        floatingLabelStyle: AppTypography.fieldLabel,
-        hintText: 'Select ${includeTime ? "date & time" : "date"}',
-        hintStyle: AppTypography.cardTitle.copyWith(color: AppColors.textFaint, fontWeight: FontWeight.w400),
-        errorText: errorText,
-        errorStyle: AppTypography.captionSmall.copyWith(color: AppColors.error),
-        suffixIcon: const Icon(Icons.event, size: 18, color: AppColors.primary),
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        focusedErrorBorder: InputBorder.none,
-        isDense: true,
-        contentPadding: const EdgeInsets.only(top: 5, bottom: 2),
-      ),
-      controller: TextEditingController(
-        text: value != null ? format.format(value!) : '',
-      ),
-      onTap: () => _pickDate(context),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+          child: InkWell(
+            onTap: () => _pickDate(context),
+            borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 58),
+              padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+                border: Border.all(
+                  color: hasError ? AppColors.error : AppColors.border,
+                  width: hasError ? 1.6 : 1.0,
+                ),
+                boxShadow: AppShadows.subtle,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          required
+                              ? '${label.toUpperCase()} *'
+                              : label.toUpperCase(),
+                          style: AppTypography.fieldLabel.copyWith(
+                            color: hasError
+                                ? AppColors.error
+                                : AppColors.textMuted5,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          display ??
+                              'Select ${includeTime ? "date & time" : "date"}',
+                          style: AppTypography.cardTitle.copyWith(
+                            fontSize: 15,
+                            color: display != null
+                                ? AppColors.ink
+                                : AppColors.textFaint,
+                            fontWeight: display != null
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.calendar_today_outlined,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(left: 6, top: 5),
+            child: Text(
+              errorText!,
+              style:
+                  AppTypography.captionSmall.copyWith(color: AppColors.error),
+            ),
+          ),
+      ],
     );
   }
 }

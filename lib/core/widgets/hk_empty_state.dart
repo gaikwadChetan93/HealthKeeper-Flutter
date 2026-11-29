@@ -6,9 +6,7 @@ import '../../app/theme/app_typography.dart';
 import 'hk_card.dart';
 import 'hk_primary_button.dart';
 
-/// First-run / zero-state card: icon in a soft square, a warm one-line
-/// promise, a short explanation, a primary CTA and an optional secondary
-/// text link (e.g. "or scan a document to fill it in").
+/// Zero-state card for dashboards and inline sections.
 class HkEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -33,7 +31,7 @@ class HkEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return HkCard(
       large: true,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -42,34 +40,37 @@ class HkEmptyState extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(AppDimens.radiusChip + 8),
+              color: AppColors.primaryContainer,
+              borderRadius: BorderRadius.circular(AppDimens.radiusChip + 6),
             ),
-            child: Icon(icon, size: 26, color: AppColors.textMuted),
+            child: Icon(icon, size: 26, color: AppColors.primary),
           ),
           const SizedBox(height: 16),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.cardTitle.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+            style: AppTypography.sectionTitle,
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 8),
           Text(
             description,
             textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(fontSize: 12),
+            style: AppTypography.bodySecondary,
           ),
           if (ctaLabel != null) ...[
             const SizedBox(height: 18),
             HkPrimaryButton(label: ctaLabel!, onPressed: onCta),
           ],
           if (secondaryLabel != null) ...[
-            const SizedBox(height: 9),
-            GestureDetector(
-              onTap: onSecondary,
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: onSecondary,
               child: Text(
                 secondaryLabel!,
-                style: AppTypography.button.copyWith(color: AppColors.primary, fontSize: 12),
+                style: AppTypography.button.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 13,
+                ),
               ),
             ),
           ],

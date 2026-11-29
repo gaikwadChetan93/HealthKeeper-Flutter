@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/state/lab_providers.dart';
 import '../../../core/widgets/app_date_picker_field.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../widgets/result_entry_card.dart';
@@ -41,8 +43,10 @@ class _AddLabReportScreenState extends ConsumerState<AddLabReportScreen> {
   }
 
   Future<void> _addTest() async {
-    final test = await showTestPicker(context,
-        exclude: {for (final e in _entries) e.test.id});
+    final test = await showTestPicker(
+      context,
+      exclude: {for (final e in _entries) e.test.id},
+    );
     if (test != null) setState(() => _entries.add(ResultEntry(test)));
   }
 
@@ -97,7 +101,6 @@ class _AddLabReportScreenState extends ConsumerState<AddLabReportScreen> {
       showMessage(context, 'Saved ${report.resultCount} results');
       context.pushReplacement(Routes.labReport(report.id));
     } on ApiException catch (e) {
-      // Errors come back as "results.2.value"; show each under its test.
       setState(() {
         for (final f in e.fields.entries) {
           final parts = f.key.split('.');
@@ -119,13 +122,21 @@ class _AddLabReportScreenState extends ConsumerState<AddLabReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
-              title: 'Add Lab Results', onBack: () => context.pop()),
+            title: 'Add Lab Results',
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(AppDimens.spacingL),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                AppDimens.spacingS,
+                AppDimens.spacingL,
+                AppDimens.spacingXXL,
+              ),
               children: [
                 AppDatePickerField(
                   label: 'Report date',
@@ -137,9 +148,10 @@ class _AddLabReportScreenState extends ConsumerState<AddLabReportScreen> {
                 ),
                 const SizedBox(height: AppDimens.spacingM),
                 AppTextField(
-                    label: 'Lab name',
-                    placeholder: 'e.g. City Diagnostics',
-                    onChanged: (v) => _lab = v),
+                  label: 'Lab name',
+                  placeholder: 'e.g. City Diagnostics',
+                  onChanged: (v) => _lab = v,
+                ),
                 const SizedBox(height: AppDimens.spacingL),
                 for (final e in _entries)
                   ResultEntryCard(
@@ -151,24 +163,19 @@ class _AddLabReportScreenState extends ConsumerState<AddLabReportScreen> {
                       e.dispose();
                     }),
                   ),
-                OutlinedButton.icon(
+                HkPrimaryButton(
+                  label: _entries.isEmpty ? 'Add a test' : 'Add another test',
+                  icon: Icons.add_rounded,
+                  secondary: true,
                   onPressed: _saving ? null : _addTest,
-                  icon: const Icon(Icons.add),
-                  label: Text(
-                      _entries.isEmpty ? 'Add a test' : 'Add another test'),
                 ),
-                const SizedBox(height: AppDimens.spacingXL),
-                FilledButton(
+                const SizedBox(height: AppDimens.spacingL),
+                HkPrimaryButton(
+                  label:
+                      'Save ${_entries.isEmpty ? '' : '${_entries.length} '}result${_entries.length == 1 ? '' : 's'}',
+                  loading: _saving,
                   onPressed: _saving || _entries.isEmpty ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(
-                          'Save ${_entries.isEmpty ? '' : '${_entries.length} '}result${_entries.length == 1 ? '' : 's'}'),
                 ),
-                const SizedBox(height: AppDimens.spacingXXL),
               ],
             ),
           ),

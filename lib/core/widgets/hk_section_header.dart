@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_typography.dart';
 
-/// A section title row, e.g. "Needs attention" with a count, or
-/// "Rahul's recent activity" with an "All records" link. Used to introduce
-/// every list/section within a screen body.
+/// Section header with optional trailing link (48dp-padded tap target).
 class HkSectionHeader extends StatelessWidget {
   final String title;
   final String? trailingText;
@@ -21,25 +19,36 @@ class HkSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: AppTypography.sectionTitle),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.sectionTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         if (trailingText != null)
-          GestureDetector(
-            onTap: onTrailingTap,
-            child: Text(
-              trailingText!,
-              style: onTrailingTap != null
-                  ? AppTypography.caption.copyWith(
+          onTrailingTap != null
+              ? TextButton(
+                  onPressed: onTrailingTap,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(44, 36),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  child: Text(
+                    trailingText!,
+                    style: AppTypography.caption.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
-                    )
-                  : AppTypography.caption,
-            ),
-          ),
+                    ),
+                  ),
+                )
+              : Text(trailingText!, style: AppTypography.caption),
       ],
     );
   }

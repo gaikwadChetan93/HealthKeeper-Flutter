@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/models/chart_models.dart';
+import '../../../core/widgets/hk_card.dart';
 
 class VitalsStatsSummary extends StatelessWidget {
   final VitalsStats stats;
@@ -12,10 +14,13 @@ class VitalsStatsSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _StatCard(label: 'Min', value: stats.min, unit: stats.unit),
-        _StatCard(label: 'Max', value: stats.max, unit: stats.unit),
-        _StatCard(label: 'Avg', value: stats.average, unit: stats.unit),
-        _StatCard(label: 'Last', value: stats.lastValue, unit: stats.unit),
+        _StatCard(label: 'MIN', value: stats.min, unit: stats.unit),
+        const SizedBox(width: 8),
+        _StatCard(label: 'MAX', value: stats.max, unit: stats.unit),
+        const SizedBox(width: 8),
+        _StatCard(label: 'AVG', value: stats.average, unit: stats.unit),
+        const SizedBox(width: 8),
+        _StatCard(label: 'LAST', value: stats.lastValue, unit: stats.unit),
       ],
     );
   }
@@ -34,38 +39,31 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Expanded(
-      child: Card(
-        elevation: 0,
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimens.spacingM),
-          child: Column(
-            children: [
+      child: HkCard(
+        radius: AppDimens.radiusTileS,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        showShadow: false,
+        child: Column(
+          children: [
+            Text(label, style: AppTypography.eyebrow),
+            const SizedBox(height: 5),
+            Text(
+              value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1),
+              style: AppTypography.metricSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (unit.isNotEmpty) ...[
+              const SizedBox(height: 2),
               Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                unit,
+                style: AppTypography.captionSmall.copyWith(fontSize: 10),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
-              Text(
-                value.toStringAsFixed(value == value.roundToDouble() ? 0 : 1),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (unit.isNotEmpty)
-                Text(
-                  unit,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
             ],
-          ),
+          ],
         ),
       ),
     );

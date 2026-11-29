@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
 class DataExportScreen extends StatelessWidget {
@@ -9,10 +13,8 @@ class DataExportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
@@ -20,99 +22,110 @@ class DataExportScreen extends StatelessWidget {
             onBack: () => context.pop(),
           ),
           Expanded(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppDimens.spacingXL),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.download_for_offline_outlined,
-                    size: 80,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(height: AppDimens.spacingXL),
-                  Text(
-                    'Your Data, Your Right',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.spacingM),
-                  Text(
-                    'Under GDPR Article 20, you have the right to receive '
-                    'your personal data in a structured, commonly used, and '
-                    'machine-readable format.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.spacingXXL),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppDimens.spacingL),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'What\'s included:',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: AppDimens.spacingM),
-                          _ExportInfoRow(
-                            icon: Icons.people_outline,
-                            label: 'Family member profiles',
-                            theme: theme,
-                          ),
-                          const SizedBox(height: AppDimens.spacingS),
-                          _ExportInfoRow(
-                            icon: Icons.monitor_heart_outlined,
-                            label: 'All health records & vitals',
-                            theme: theme,
-                          ),
-                          const SizedBox(height: AppDimens.spacingS),
-                          _ExportInfoRow(
-                            icon: Icons.medical_services_outlined,
-                            label: 'Doctor & appointment data',
-                            theme: theme,
-                          ),
-                          const SizedBox(height: AppDimens.spacingS),
-                          _ExportInfoRow(
-                            icon: Icons.note_outlined,
-                            label: 'Notes and attachments',
-                            theme: theme,
-                          ),
-                        ],
+                  Center(
+                    child: Container(
+                      width: 76,
+                      height: 76,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryContainer,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: const Icon(
+                        Icons.download_for_offline_outlined,
+                        size: 38,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  FilledButton.icon(
+                  const SizedBox(height: AppDimens.spacingL),
+                  Text(
+                    'Your Data, Your Right',
+                    style: AppTypography.detailTitle,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Under GDPR Article 20, you have the right to receive '
+                    'your personal health data in a structured, portable format.',
+                    style: AppTypography.body,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppDimens.spacingXL),
+                  const HkCard(
+                    large: true,
+                    padding: EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('WHAT WILL BE INCLUDED',
+                            style: TextStyle(fontSize: 11)),
+                        SizedBox(height: 12),
+                        _ExportInfoRow(
+                          icon: Icons.people_outline_rounded,
+                          label: 'Family member profiles',
+                        ),
+                        SizedBox(height: 10),
+                        _ExportInfoRow(
+                          icon: Icons.monitor_heart_outlined,
+                          label: 'All health records & vitals',
+                        ),
+                        SizedBox(height: 10),
+                        _ExportInfoRow(
+                          icon: Icons.biotech_outlined,
+                          label: 'Lab reports and test history',
+                        ),
+                        SizedBox(height: 10),
+                        _ExportInfoRow(
+                          icon: Icons.medical_services_outlined,
+                          label: 'Saved doctors and linked visits',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppDimens.spacingL),
+                  HkCard(
+                    color: AppColors.blueSoft,
+                    borderColor: const Color(0xFFBFDBFE),
+                    showShadow: false,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          color: AppColors.blueAccent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Self-serve JSON download is coming in a future update. No export file is generated in this build yet.',
+                            style: AppTypography.bodySecondary.copyWith(
+                              color: AppColors.navy,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppDimens.spacingXL),
+                  HkPrimaryButton(
+                    label: 'Export Coming Soon',
+                    icon: Icons.schedule_rounded,
+                    secondary: true,
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Preparing your data export...'),
+                          content: Text(
+                            'Self-serve data export will be available in an upcoming update.',
+                          ),
                         ),
                       );
                     },
-                    icon: const Icon(Icons.download),
-                    label: const Text('Export All Data'),
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppDimens.spacingL,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppDimens.spacingM),
-                  Text(
-                    'Your data will be exported as a JSON file.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
@@ -127,21 +140,16 @@ class DataExportScreen extends StatelessWidget {
 class _ExportInfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
-  final ThemeData theme;
 
-  const _ExportInfoRow({
-    required this.icon,
-    required this.label,
-    required this.theme,
-  });
+  const _ExportInfoRow({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        Icon(icon, size: 20, color: AppColors.primary),
         const SizedBox(width: AppDimens.spacingM),
-        Text(label, style: theme.textTheme.bodyMedium),
+        Expanded(child: Text(label, style: AppTypography.body)),
       ],
     );
   }

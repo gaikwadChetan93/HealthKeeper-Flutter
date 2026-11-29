@@ -5,17 +5,15 @@ final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>(
   (ref) => ThemeModeNotifier(),
 );
 
+/// Enforces the light-first application visual identity (selective dark is
+/// used directly by SplashScreen and WelcomeScreen).
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.system);
+  ThemeModeNotifier() : super(ThemeMode.light);
 
   void setThemeMode(ThemeMode mode) => state = mode;
 
   void toggleTheme() {
-    state = switch (state) {
-      ThemeMode.light => ThemeMode.dark,
-      ThemeMode.dark => ThemeMode.light,
-      ThemeMode.system => ThemeMode.dark,
-    };
+    state = state == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
   }
 
   bool get isDark => state == ThemeMode.dark;

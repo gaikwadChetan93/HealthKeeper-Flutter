@@ -28,7 +28,8 @@ class HkCard extends StatelessWidget {
     this.borderColor,
     this.showShadow = true,
     this.large = false,
-  }) : radius = radius ?? (large ? AppDimens.radiusCardL : AppDimens.radiusCardM);
+  }) : radius =
+            radius ?? (large ? AppDimens.radiusCardL : AppDimens.radiusCardM);
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,9 @@ class HkCard extends StatelessWidget {
         color: color ?? AppColors.surface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: borderColor ?? AppColors.border),
-        boxShadow: showShadow ? (large ? AppShadows.cardLarge : AppShadows.card) : null,
+        boxShadow: showShadow
+            ? (large ? AppShadows.cardLarge : AppShadows.card)
+            : null,
       ),
       child: onTap == null
           ? Padding(padding: padding, child: child)

@@ -2,108 +2,72 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/route_constants.dart';
-import '../../app/theme/app_dimens.dart';
+import '../../app/theme/app_colors.dart';
 
+/// Material 3 4-tab primary navigation bar: Home, Records, Vitals, Settings.
+/// Doctors are surfaced from Home's Care Team section and Settings.
 class BottomNavShell extends StatelessWidget {
   final Widget child;
 
   const BottomNavShell({super.key, required this.child});
 
   int _currentIndex(BuildContext context) {
-    final location = GoRouterState.of(context).uri.toString();
-    if (location.startsWith('/doctors')) return 1;
-    if (location.startsWith('/settings')) return 2;
+    final location = GoRouterState.of(context).uri.path;
+    if (location.startsWith(Routes.records)) return 1;
+    if (location.startsWith(Routes.vitals)) return 2;
+    if (location.startsWith(Routes.settings)) return 3;
     return 0;
+  }
+
+  void _onDestinationSelected(BuildContext context, int index) {
+    switch (index) {
+      case 0:
+        context.go(Routes.home);
+      case 1:
+        context.go(Routes.records);
+      case 2:
+        context.go(Routes.vitals);
+      case 3:
+        context.go(Routes.settings);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final index = _currentIndex(context);
 
     return Scaffold(
       body: child,
-      // Text in the bar is capped so large system text doesn't overflow its
-      // fixed height. (The app keeps it above the system navigation, see app.dart.)
       bottomNavigationBar: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.15,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimens.spacingL,
-            vertical: AppDimens.spacingS,
+        maxScaleFactor: 1.2,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.border)),
           ),
-          child: Container(
-            height: 64,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.inverseSurface,
-              borderRadius: BorderRadius.circular(AppDimens.radiusXL),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _NavItem(
-                  icon: Icons.people_outline,
-                  label: 'Family',
-                  isSelected: index == 0,
-                  onTap: () => context.go(Routes.home),
-                ),
-                _NavItem(
-                  icon: Icons.medical_services_outlined,
-                  label: 'Doctors',
-                  isSelected: index == 1,
-                  onTap: () => context.go(Routes.doctors),
-                ),
-                _NavItem(
-                  icon: Icons.settings_outlined,
-                  label: 'Settings',
-                  isSelected: index == 2,
-                  onTap: () => context.go(Routes.settings),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = isSelected
-        ? theme.colorScheme.onInverseSurface
-        : theme.colorScheme.onInverseSurface.withValues(alpha: 0.5);
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedScale(
-        scale: isSelected ? 1.1 : 1.0,
-        duration: const Duration(milliseconds: 200),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.spacingL),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(color: color),
+          child: NavigationBar(
+            selectedIndex: index,
+            onDestinationSelected: (i) => _onDestinationSelected(context, i),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.folder_copy_outlined),
+                selectedIcon: Icon(Icons.folder_copy_rounded),
+                label: 'Records',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.monitor_heart_outlined),
+                selectedIcon: Icon(Icons.monitor_heart_rounded),
+                label: 'Vitals',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings_rounded),
+                label: 'Settings',
               ),
             ],
           ),
