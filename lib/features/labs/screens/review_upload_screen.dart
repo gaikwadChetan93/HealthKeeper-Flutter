@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../core/models/lab_upload.dart';
 import '../../../core/state/lab_providers.dart';
 import '../../../core/state/lab_upload_providers.dart';
+import '../../../core/widgets/hk_confirm_dialog.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../widgets/review_form.dart';
@@ -31,49 +33,53 @@ class ReviewUploadScreen extends ConsumerWidget {
       body = const Center(child: CircularProgressIndicator());
     } else if (upload.value!.status != 'ready') {
       body = Center(
-          child: Text(
-              'This report is ${upload.value!.status.replaceAll('_', ' ')}.'));
+        child: Text(
+          'This report is ${upload.value!.status.replaceAll('_', ' ')}.',
+        ),
+      );
     } else {
       body = ReviewForm(upload: upload.value!, catalog: catalog.value!);
     }
     return Scaffold(
-      body: Column(children: [
-        StandardAppHeader(
-          title: 'Review Results',
-          onBack: () => context.pop(),
-          actions: [
-            if (upload.valueOrNull?.status == 'ready')
-              IconButton(
-                tooltip: 'Discard this upload',
-                icon: const Icon(Icons.delete_outline),
-                onPressed: () => _discard(context, ref, upload.value!),
-              ),
-          ],
-        ),
-        Expanded(child: body),
-      ]),
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          StandardAppHeader(
+            title: 'Review Results',
+            onBack: () => context.pop(),
+            actions: [
+              if (upload.valueOrNull?.status == 'ready')
+                IconButton(
+                  tooltip: 'Discard this upload',
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.error,
+                  ),
+                  onPressed: () => _discard(context, ref, upload.value!),
+                ),
+            ],
+          ),
+          Expanded(child: body),
+        ],
+      ),
     );
   }
 
   Future<void> _discard(
-      BuildContext context, WidgetRef ref, LabUpload up) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Discard this upload?'),
-        content: const Text(
-            'The file and what was read from it will be deleted. Nothing is saved.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: const Text('Discard')),
-        ],
-      ),
+    BuildContext context,
+    WidgetRef ref,
+    LabUpload up,
+  ) async {
+    final ok = await showHkConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'Discard this upload?',
+      message:
+          'The file and what was read from it will be deleted. Nothing is saved.',
+      confirmLabel: 'Discard',
+      destructive: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     await ref.read(labUploadActionsProvider).discard(up);
     if (context.mounted) context.pop();
   }

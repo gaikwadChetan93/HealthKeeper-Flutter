@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/route_constants.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../core/state/vitals_providers.dart';
+import '../../../core/widgets/hk_section_header.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import 'vital_summary_card.dart';
@@ -22,10 +23,10 @@ class VitalsDashboard extends ConsumerWidget {
       skipLoadingOnReload: true,
       loading: () => const ShimmerLoading(),
       error: (e, _) => LoadErrorView(
-          error: e,
-          onRetry: () => ref.invalidate(vitalsSummaryProvider(memberId))),
+        error: e,
+        onRetry: () => ref.invalidate(vitalsSummaryProvider(memberId)),
+      ),
       data: (cards) {
-        // Vitals with readings first, most recent at the top; then the rest in their usual order.
         final withData = cards.where((c) => c.hasReadings).toList()
           ..sort((a, b) => b.latestDate!.compareTo(a.latestDate!));
         final empty = cards.where((c) => !c.hasReadings).toList();
@@ -35,7 +36,15 @@ class VitalsDashboard extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: AppDimens.spacingXXL),
             children: [
               if (withData.isNotEmpty)
-                const _SectionTitle('Your vitals · last 30 days'),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppDimens.spacingL,
+                    AppDimens.spacingM,
+                    AppDimens.spacingL,
+                    AppDimens.spacingS,
+                  ),
+                  child: HkSectionHeader(title: 'Tracked · last 30 days'),
+                ),
               for (final c in withData)
                 VitalSummaryCard(
                   summary: c,
@@ -43,8 +52,18 @@ class VitalsDashboard extends ConsumerWidget {
                       context.push(Routes.vitalChart(c.module, memberId)),
                 ),
               if (empty.isNotEmpty)
-                _SectionTitle(
-                    withData.isEmpty ? 'Start tracking' : 'Not tracked yet'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppDimens.spacingL,
+                    AppDimens.spacingL,
+                    AppDimens.spacingL,
+                    AppDimens.spacingS,
+                  ),
+                  child: HkSectionHeader(
+                    title:
+                        withData.isEmpty ? 'Start tracking' : 'Not tracked yet',
+                  ),
+                ),
               for (final c in empty)
                 VitalSummaryCard(
                   summary: c,
@@ -55,23 +74,6 @@ class VitalsDashboard extends ConsumerWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String text;
-  const _SectionTitle(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppDimens.spacingL, AppDimens.spacingM,
-          AppDimens.spacingL, AppDimens.spacingS),
-      child: Text(text,
-          style: theme.textTheme.titleSmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
     );
   }
 }

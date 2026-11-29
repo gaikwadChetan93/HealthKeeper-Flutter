@@ -6,9 +6,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/state/export_providers.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
@@ -26,19 +30,6 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   Timer? _poll;
   bool _busy = false;
   String? _error;
-
-  static const _included = [
-    (
-      Icons.description_outlined,
-      'A readable summary you can open in any browser'
-    ),
-    (Icons.data_object, 'All your data in a machine-readable file (JSON)'),
-    (
-      Icons.people_outline,
-      'Every family member, record, lab report and doctor'
-    ),
-    (Icons.picture_as_pdf_outlined, 'The report files and photos you uploaded'),
-  ];
 
   @override
   void dispose() {
@@ -84,83 +75,137 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final latest = ref.watch(latestExportProvider);
     _watch(latest.valueOrNull);
 
     return Scaffold(
-      body: Column(children: [
-        StandardAppHeader(title: 'Export My Data', onBack: () => context.pop()),
-        Expanded(
-          child: latest.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => LoadErrorView(
-                error: e, onRetry: () => ref.invalidate(latestExportProvider)),
-            data: (export) => ListView(
-              padding: const EdgeInsets.all(AppDimens.spacingXL),
-              children: [
-                Icon(Icons.download_for_offline_outlined,
-                    size: 64, color: theme.colorScheme.primary),
-                const SizedBox(height: AppDimens.spacingL),
-                Text('A copy of your data',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-                const SizedBox(height: AppDimens.spacingS),
-                Text(
-                  'Download everything Health Keeper holds for you and your family, '
-                  'to keep or to take to another service.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppDimens.spacingXL),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppDimens.spacingL),
-                    child: Column(children: [
-                      for (final (icon, label) in _included)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(children: [
-                            Icon(icon,
-                                size: 20, color: theme.colorScheme.primary),
-                            const SizedBox(width: AppDimens.spacingM),
-                            Expanded(child: Text(label)),
-                          ]),
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          StandardAppHeader(
+            title: 'Export My Data',
+            onBack: () => context.pop(),
+          ),
+          Expanded(
+            child: latest.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => LoadErrorView(
+                  error: e,
+                  onRetry: () => ref.invalidate(latestExportProvider)),
+              data: (export) => SingleChildScrollView(
+                padding: const EdgeInsets.all(AppDimens.spacingXL),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryContainer,
+                          borderRadius: BorderRadius.circular(22),
                         ),
-                    ]),
-                  ),
+                        child: const Icon(
+                          Icons.download_for_offline_outlined,
+                          size: 38,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppDimens.spacingL),
+                    Text(
+                      'A copy of your data',
+                      style: AppTypography.detailTitle,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Download everything Health Keeper holds for you and your family, '
+                      'to keep or to take to another service.',
+                      style: AppTypography.body,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppDimens.spacingXL),
+                    const HkCard(
+                      large: true,
+                      padding: EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('WHAT’S INCLUDED',
+                              style: TextStyle(fontSize: 11)),
+                          SizedBox(height: 12),
+                          _ExportInfoRow(
+                            icon: Icons.description_outlined,
+                            label:
+                                'A readable summary you can open in any browser',
+                          ),
+                          SizedBox(height: 10),
+                          _ExportInfoRow(
+                            icon: Icons.data_object,
+                            label:
+                                'All your data in a machine-readable file (JSON)',
+                          ),
+                          SizedBox(height: 10),
+                          _ExportInfoRow(
+                            icon: Icons.people_outline_rounded,
+                            label:
+                                'Every family member, record, lab report and doctor',
+                          ),
+                          SizedBox(height: 10),
+                          _ExportInfoRow(
+                            icon: Icons.picture_as_pdf_outlined,
+                            label: 'The report files and photos you uploaded',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppDimens.spacingXL),
+                    _ExportStatus(
+                      export: export,
+                      busy: _busy,
+                      onRequest: () => _run(() async {
+                        await ref.read(exportActionsProvider).request();
+                      }),
+                      onShare: _share,
+                    ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppDimens.spacingM),
+                        child: Text(_error!,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.caption
+                                .copyWith(color: AppColors.error)),
+                      ),
+                    const SizedBox(height: AppDimens.spacingL),
+                    HkCard(
+                      color: AppColors.blueSoft,
+                      borderColor: const Color(0xFFBFDBFE),
+                      showShadow: false,
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.info_outline_rounded,
+                              color: AppColors.blueAccent, size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'The file contains health information. Keep it somewhere safe '
+                              'and only share it with people you trust.',
+                              style: AppTypography.bodySecondary
+                                  .copyWith(color: AppColors.navy),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppDimens.spacingXL),
-                _ExportStatus(
-                  export: export,
-                  busy: _busy,
-                  onRequest: () => _run(() async {
-                    await ref.read(exportActionsProvider).request();
-                  }),
-                  onShare: _share,
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppDimens.spacingM),
-                    child: Text(_error!,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: theme.colorScheme.error)),
-                  ),
-                const SizedBox(height: AppDimens.spacingL),
-                Text(
-                  'The file contains health information. Keep it somewhere safe and only '
-                  'share it with people you trust.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -180,62 +225,61 @@ class _ExportStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final e = export;
-    Widget spinnerButton(String label) => FilledButton(
-          onPressed: null,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2)),
-            const SizedBox(width: 12),
-            Text(label),
-          ]),
+    Widget note(String text) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(text,
+              textAlign: TextAlign.center, style: AppTypography.caption),
         );
 
     if (e != null && e.isProcessing) {
       return Column(children: [
-        spinnerButton('Preparing your data…'),
-        const SizedBox(height: 8),
-        Text('This usually takes a few seconds.', style: muted),
+        const HkPrimaryButton(
+            label: 'Preparing your data…', onPressed: null, loading: true),
+        note('This usually takes a few seconds.'),
       ]);
     }
     if (e != null && e.isReady) {
       final size = ((e.sizeBytes ?? 0) / 1024 / 1024).toStringAsFixed(1);
       return Column(children: [
-        busy
-            ? spinnerButton('Downloading…')
-            : FilledButton.icon(
-                onPressed: () => onShare(e),
-                icon: const Icon(Icons.ios_share),
-                label: const Text('Save or share'),
-              ),
-        const SizedBox(height: 8),
-        Text(
-            'Ready · $size MB · available until '
-            '${DateFormat('d MMM, h:mm a').format(e.expiresAt!)}',
-            style: muted),
+        HkPrimaryButton(
+          label: busy ? 'Downloading…' : 'Save or share',
+          icon: Icons.ios_share,
+          loading: busy,
+          onPressed: () => onShare(e),
+        ),
+        note('Ready · $size MB · available until '
+            '${DateFormat('d MMM, h:mm a').format(e.expiresAt!)}'),
       ]);
     }
     return Column(children: [
-      busy
-          ? spinnerButton('Starting…')
-          : FilledButton(
-              onPressed: onRequest, child: const Text('Prepare my data')),
+      HkPrimaryButton(
+        label: busy ? 'Starting…' : 'Prepare my data',
+        icon: Icons.download_outlined,
+        loading: busy,
+        onPressed: onRequest,
+      ),
       if (e?.status == 'failed')
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text('The last export didn’t work. Please try again.',
-              style: muted),
-        ),
-      if (e?.status == 'expired')
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text('Your last export has expired.', style: muted),
-        ),
+        note('The last export didn’t work. Please try again.'),
+      if (e?.status == 'expired') note('Your last export has expired.'),
     ]);
+  }
+}
+
+class _ExportInfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _ExportInfoRow({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: AppDimens.spacingM),
+        Expanded(child: Text(label, style: AppTypography.body)),
+      ],
+    );
   }
 }

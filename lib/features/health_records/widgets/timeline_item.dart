@@ -1,47 +1,62 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 
-/// One labelled value on the record detail screen, with a timeline marker.
+/// One labelled value on the record detail screen, with a clean clinical marker.
 class TimelineItem extends StatelessWidget {
   final String label;
   final String value;
+  final bool isLast;
 
-  const TimelineItem({super.key, required this.label, required this.value});
+  const TimelineItem({
+    super.key,
+    required this.label,
+    required this.value,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimens.spacingM),
+      padding: EdgeInsets.only(bottom: isLast ? 4 : AppDimens.spacingM),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                    color: theme.colorScheme.primary, shape: BoxShape.circle),
-              ),
-              Container(
-                  width: 2,
-                  height: 30,
-                  color: theme.colorScheme.outline.withValues(alpha: 0.3)),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 5),
+            child: Column(
+              children: [
+                Container(
+                  width: 9,
+                  height: 9,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                if (!isLast)
+                  Container(
+                    width: 1.5,
+                    height: 28,
+                    margin: const EdgeInsets.only(top: 4),
+                    color: AppColors.divider,
+                  ),
+              ],
+            ),
           ),
           const SizedBox(width: AppDimens.spacingM),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                const SizedBox(height: 2),
-                Text(value, style: theme.textTheme.bodyMedium),
+                Text(label.toUpperCase(), style: AppTypography.eyebrow),
+                const SizedBox(height: 3),
+                Text(
+                  value,
+                  style: AppTypography.body.copyWith(color: AppColors.ink),
+                ),
               ],
             ),
           ),

@@ -7,6 +7,8 @@ class Routes {
   static const consent = '/consent';
   static const createProfile = '/create-profile';
   static const home = '/';
+  static const records = '/records';
+  static const vitals = '/vitals';
   static const doctors = '/doctors';
   static const family = '/family';
   static const settings = '/settings';

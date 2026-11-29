@@ -5,10 +5,11 @@ import '../../app/theme/app_dimens.dart';
 import '../../app/theme/app_shadows.dart';
 import '../../app/theme/app_typography.dart';
 
-/// The redesign's full-width CTA button: solid brand green with a soft
-/// under-glow shadow, or (when [secondary] is true) a white bordered variant
-/// used for the paired action next to a primary CTA (e.g. "Skip", "Not now").
-class HkPrimaryButton extends StatelessWidget {
+/// Shared primary, secondary, and destructive CTA button.
+///
+/// Guarantees a minimum 50dp touch height, subtle press feedback that respects
+/// reduced-motion settings, and clear loading states.
+class HkPrimaryButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool secondary;
@@ -29,68 +30,102 @@ class HkPrimaryButton extends StatelessWidget {
   });
 
   @override
+  State<HkPrimaryButton> createState() => _HkPrimaryButtonState();
+}
+
+class _HkPrimaryButtonState extends State<HkPrimaryButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final disabled = onPressed == null || loading;
+    final disabled = widget.onPressed == null || widget.loading;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     final Color bg;
     final Color fg;
     final Border? border;
     final List<BoxShadow>? shadow;
 
-    if (destructive) {
-      bg = AppColors.surface;
+    if (widget.destructive) {
+      bg = AppColors.errorBg;
       fg = AppColors.error;
       border = Border.all(color: AppColors.errorBorder);
       shadow = null;
-    } else if (secondary) {
+    } else if (widget.secondary) {
       bg = AppColors.surface;
-      fg = AppColors.textMuted5;
+      fg = AppColors.ink;
       border = Border.all(color: AppColors.border);
-      shadow = null;
+      shadow = AppShadows.subtle;
     } else {
       bg = AppColors.primary;
       fg = AppColors.onPrimary;
       border = null;
-      shadow = AppShadows.primaryGlow;
+      shadow = disabled ? null : AppShadows.primaryGlow;
     }
 
     final child = Row(
-      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (loading) ...[
+        if (widget.loading) ...[
           SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
           ),
           const SizedBox(width: 10),
-        ] else if (icon != null) ...[
-          Icon(icon, size: 18, color: fg),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, size: 19, color: fg),
           const SizedBox(width: 8),
         ],
-        Text(label, style: AppTypography.button.copyWith(color: fg)),
+        Flexible(
+          child: Text(
+            widget.label,
+            style: AppTypography.button.copyWith(color: fg),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
 
-    return Opacity(
-      opacity: disabled && onPressed == null ? 0.5 : 1,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: disabled ? null : onPressed,
-          borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
-          child: Container(
-            width: expand ? double.infinity : null,
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-            decoration: BoxDecoration(
-              color: bg,
+    return Semantics(
+      button: true,
+      enabled: !disabled,
+      label: widget.label,
+      child: AnimatedScale(
+        scale: (_pressed && !disabled && !reduceMotion) ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOutCubic,
+        child: Opacity(
+          opacity: disabled && widget.onPressed == null ? 0.52 : 1.0,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+            child: InkWell(
+              onTap: disabled ? null : widget.onPressed,
+              onHighlightChanged: (v) {
+                if (mounted) setState(() => _pressed = v);
+              },
               borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
-              border: border,
-              boxShadow: shadow,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 50),
+                child: Container(
+                  width: widget.expand ? double.infinity : null,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 20,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+                    border: border,
+                    boxShadow: shadow,
+                  ),
+                  alignment: Alignment.center,
+                  child: child,
+                ),
+              ),
             ),
-            alignment: Alignment.center,
-            child: child,
           ),
         ),
       ),

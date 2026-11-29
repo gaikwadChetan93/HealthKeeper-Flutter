@@ -1,86 +1,132 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
-import '../../../app/theme/app_dimens.dart';
-import '../../../core/widgets/fill_or_scroll.dart';
+import '../theme/hk_brand_tokens.dart';
+import '../widgets/brand_shield_emblem.dart';
+import '../widgets/midnight_atmosphere.dart';
+import '../widgets/onboarding_controls.dart';
+import '../widgets/onboarding_slide.dart';
 
-class WelcomeScreen extends StatelessWidget {
+/// Three-screen onboarding journey introducing Health Keeper's core pillars:
+/// Organise -> Monitor -> Protect, leading seamlessly into Sign In.
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
 
-    return Scaffold(
-      body: SafeArea(
-        child: FillOrScroll(
-          child: Padding(
-            padding: const EdgeInsets.all(AppDimens.spacingXL),
+class _WelcomeScreenState extends State<WelcomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final PageController _pageController;
+  late final AnimationController _ambientController;
+  int _currentPage = 0;
+  bool _animationsDisabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _ambientController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5200),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disabled = MediaQuery.disableAnimationsOf(context);
+    _animationsDisabled = disabled;
+    if (disabled) {
+      _ambientController.stop();
+      _ambientController.value = 0.25;
+    } else if (!_ambientController.isAnimating) {
+      _ambientController.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _ambientController.dispose();
+    super.dispose();
+  }
+
+  void _goToPage(int index) {
+    final target = index.clamp(0, onboardingPages.length - 1);
+    if (_animationsDisabled) {
+      _pageController.jumpToPage(target);
+    } else {
+      _pageController.animateToPage(
+        target,
+        duration: HkBrandTokens.pageTransitionDuration,
+        curve: HkBrandTokens.smoothEase,
+      );
+    }
+  }
+
+  void _onPrimaryAction() {
+    if (_currentPage < onboardingPages.length - 1) {
+      _goToPage(_currentPage + 1);
+    } else {
+      context.go(Routes.signIn);
+    }
+  }
+
+  void _onSkip() => context.go(Routes.signIn);
+
+  @override
+  Widget build(BuildContext context) {
+    final activeSpec = onboardingPages[_currentPage];
+    final isLastPage = _currentPage == onboardingPages.length - 1;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: HkBrandTokens.navyAbyss,
+      ),
+      child: Scaffold(
+        backgroundColor: HkBrandTokens.navyAbyss,
+        body: MidnightAtmosphere(
+          primaryGlow: activeSpec.primaryGlow,
+          secondaryGlow: activeSpec.secondaryGlow,
+          glowAlignment: const Alignment(0, -0.35),
+          child: SafeArea(
             child: Column(
               children: [
-                const Spacer(),
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer
-                        .withValues(alpha: 0.3),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.favorite,
-                    size: 64,
-                    color: theme.colorScheme.primary,
-                  ),
+                _TopBrandBar(
+                  showSkip: !isLastPage,
+                  onSkip: _onSkip,
                 ),
-                const SizedBox(height: AppDimens.spacingXXL),
-                Text(
-                  'Welcome to\nHealth Keeper',
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppDimens.spacingL),
-                Text(
-                  'Track health records for your entire family.\nSecure, private, and always available.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppDimens.spacingXXL),
-                // Feature highlights
-                const _FeatureRow(
-                  icon: Icons.people_outline,
-                  title: 'Family Health',
-                  description: 'Manage records for every family member',
-                ),
-                const SizedBox(height: AppDimens.spacingL),
-                const _FeatureRow(
-                  icon: Icons.show_chart,
-                  title: 'Vital Tracking',
-                  description: 'Monitor blood pressure, glucose, and more',
-                ),
-                const SizedBox(height: AppDimens.spacingL),
-                const _FeatureRow(
-                  icon: Icons.lock_outline,
-                  title: 'Secure & Private',
-                  description: 'Your data stays encrypted and safe',
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () => context.go(Routes.signIn),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Text('Get Started'),
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: _ambientController,
+                    builder: (context, _) => PageView.builder(
+                      controller: _pageController,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: onboardingPages.length,
+                      onPageChanged: (index) =>
+                          setState(() => _currentPage = index),
+                      itemBuilder: (context, index) => OnboardingSlide(
+                        spec: onboardingPages[index],
+                        isActive: index == _currentPage,
+                        ambientProgress: _ambientController.value,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppDimens.spacingL),
+                _BottomNavigationBar(
+                  currentPage: _currentPage,
+                  totalPages: onboardingPages.length,
+                  ctaLabel: activeSpec.ctaLabel,
+                  showBack: _currentPage > 0,
+                  onBack: () => _goToPage(_currentPage - 1),
+                  onSelectPage: _goToPage,
+                  onPrimaryAction: _onPrimaryAction,
+                ),
               ],
             ),
           ),
@@ -90,46 +136,146 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-class _FeatureRow extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
+class _TopBrandBar extends StatelessWidget {
+  final bool showSkip;
+  final VoidCallback onSkip;
 
-  const _FeatureRow({
-    required this.icon,
-    required this.title,
-    required this.description,
+  const _TopBrandBar({
+    required this.showSkip,
+    required this.onSkip,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(AppDimens.radiusS),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 12, 4),
+      child: Row(
+        children: [
+          const BrandShieldEmblem(
+            size: 32,
+            waveformProgress: 1.0,
+            compact: true,
           ),
-          child: Icon(icon, color: theme.colorScheme.primary),
-        ),
-        const SizedBox(width: AppDimens.spacingL),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Health Keeper',
+              style: HkBrandTokens.cardTitle.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.2,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          AnimatedOpacity(
+            opacity: showSkip ? 1.0 : 0.0,
+            duration: HkBrandTokens.microInteractionDuration,
+            child: IgnorePointer(
+              ignoring: !showSkip,
+              child: TextButton(
+                onPressed: onSkip,
+                style: TextButton.styleFrom(
+                  foregroundColor: HkBrandTokens.textSecondary,
+                  minimumSize: const Size(56, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(HkBrandTokens.radiusPill),
+                  ),
+                ),
+                child: Text(
+                  'Skip',
+                  style: HkBrandTokens.cardTitle.copyWith(
+                    color: HkBrandTokens.textSecondary,
+                    fontSize: 13.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNavigationBar extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final String ctaLabel;
+  final bool showBack;
+  final VoidCallback onBack;
+  final ValueChanged<int> onSelectPage;
+  final VoidCallback onPrimaryAction;
+
+  const _BottomNavigationBar({
+    required this.currentPage,
+    required this.totalPages,
+    required this.ctaLabel,
+    required this.showBack,
+    required this.onBack,
+    required this.onSelectPage,
+    required this.onPrimaryAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OnboardingPageIndicator(
+            count: totalPages,
+            currentIndex: currentPage,
+            onTapDot: onSelectPage,
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Text(title,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              Text(description,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (showBack) ...[
+                Semantics(
+                  button: true,
+                  label: 'Previous screen',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onBack,
+                      borderRadius:
+                          BorderRadius.circular(HkBrandTokens.radiusCta),
+                      child: Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: HkBrandTokens.glassFill,
+                          borderRadius:
+                              BorderRadius.circular(HkBrandTokens.radiusCta),
+                          border: Border.all(
+                            color: HkBrandTokens.glassBorderSubtle,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: HkBrandTokens.textPrimary,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: OnboardingCtaButton(
+                  label: ctaLabel,
+                  onPressed: onPrimaryAction,
+                ),
+              ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

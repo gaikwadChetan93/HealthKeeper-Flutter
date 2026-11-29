@@ -37,9 +37,7 @@ class HkChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-        border: dashed
-            ? null
-            : Border.all(color: border),
+        border: dashed ? null : Border.all(color: border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/widgets/hk_confirm_dialog.dart';
 
 /// Runs a sign-in. If the account is waiting to be deleted, asks whether to
 /// restore it and, if so, signs in again with `restore: true`.
@@ -19,27 +20,18 @@ Future<void> signInWithRestore(
   }
 }
 
-Future<bool> _askToRestore(BuildContext context, DateTime? purgeAfter) async {
+Future<bool> _askToRestore(BuildContext context, DateTime? purgeAfter) {
   final when = purgeAfter == null
       ? 'soon'
       : 'on ${DateFormat('d MMMM yyyy').format(purgeAfter)}';
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (c) => AlertDialog(
-      title: const Text('Restore your account?'),
-      content: Text(
+  return showHkConfirmDialog(
+    context,
+    icon: Icons.restore_rounded,
+    title: 'Restore your account?',
+    message:
         'You asked to delete this account. Everything in it will be removed for good $when.\n\n'
         'Restore it to keep your family’s records and carry on using Health Keeper.',
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Keep it deleted')),
-        FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Restore account')),
-      ],
-    ),
+    confirmLabel: 'Restore account',
+    cancelLabel: 'Keep it deleted',
   );
-  return ok == true;
 }

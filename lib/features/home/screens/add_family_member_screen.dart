@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/models/field_descriptor.dart';
@@ -13,19 +15,24 @@ import '../../../core/widgets/app_date_picker_field.dart';
 import '../../../core/widgets/app_dropdown_field.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/colored_avatar.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../widgets/attestation_choice.dart';
 import '../widgets/member_dialogs.dart';
 
 /// Adds or edits a family member. With [creatingSelf] it is the one-time
-/// "create your profile" step after the first sign-in.
+/// "create your profile" step after first sign-in.
 class AddFamilyMemberScreen extends ConsumerStatefulWidget {
   final String? memberId;
   final bool creatingSelf;
 
-  const AddFamilyMemberScreen(
-      {super.key, this.memberId, this.creatingSelf = false});
+  const AddFamilyMemberScreen({
+    super.key,
+    this.memberId,
+    this.creatingSelf = false,
+  });
 
   @override
   ConsumerState<AddFamilyMemberScreen> createState() =>
@@ -69,7 +76,6 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
           ? Member.relations.where((r) => r.value == 'self').toList()
           : Member.relations.where((r) => r.value != 'self').toList();
 
-  /// Changes a field and clears its error message.
   void _update(String key, VoidCallback change) {
     setState(() {
       change();
@@ -101,11 +107,12 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
         await members.edit(_editing!, body);
       } else {
         await members.create(
-            {...body, if (!_isSelf) 'attestation': _attestation},
-            idempotencyKey: _idempotencyKey);
+          {...body, if (!_isSelf) 'attestation': _attestation},
+          idempotencyKey: _idempotencyKey,
+        );
       }
       if (!mounted) return;
-      if (widget.creatingSelf) return; // the router moves on to the family list
+      if (widget.creatingSelf) return;
       showMessage(context, isEdit ? 'Member updated' : 'Member added');
       context.pop();
     } on ApiException catch (e) {
@@ -135,49 +142,91 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
   Widget build(BuildContext context) {
     final title = widget.creatingSelf
         ? 'Your Profile'
-        : (isEdit ? 'Edit Member' : 'Add Member');
+        : (isEdit ? 'Edit Member' : 'Add Family Member');
+
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
-              title: title,
-              onBack: widget.creatingSelf ? null : () => context.pop()),
+            title: title,
+            subtitle: widget.creatingSelf
+                ? 'Step 2 of 2 · Personalise your vault'
+                : null,
+            onBack: widget.creatingSelf ? null : () => context.pop(),
+          ),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimens.spacingL),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                AppDimens.spacingS,
+                AppDimens.spacingL,
+                AppDimens.spacingXXL,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (widget.creatingSelf)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: AppDimens.spacingL),
-                      child: Text(
-                          'Start with your own details. You can add family members next.'),
+                  if (widget.creatingSelf) ...[
+                    HkCard(
+                      color: AppColors.primarySoft,
+                      borderColor: AppColors.primarySoftBorder,
+                      showShadow: false,
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.person_outline_rounded,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Start with your own details. You can add family members next.',
+                              style: AppTypography.bodySecondary.copyWith(
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(height: AppDimens.spacingL),
+                  ],
                   Center(
-                      child: ColoredAvatar(
-                          name: _name.isEmpty ? '?' : _name, size: 80)),
+                    child: Column(
+                      children: [
+                        ColoredAvatar(
+                          name: _name.trim().isEmpty ? '?' : _name,
+                          size: 76,
+                          active: _isSelf,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _name.trim().isEmpty
+                              ? 'Profile Preview'
+                              : _name.trim(),
+                          style: AppTypography.cardTitle,
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: AppDimens.spacingXL),
                   ..._fields(),
-                  const SizedBox(height: AppDimens.spacingXXL),
-                  FilledButton(
+                  const SizedBox(height: AppDimens.spacingXL),
+                  HkPrimaryButton(
+                    label: isEdit
+                        ? 'Update Member'
+                        : (widget.creatingSelf ? 'Continue' : 'Save Member'),
+                    loading: _saving,
                     onPressed: _saving ? null : _save,
-                    child: _saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(isEdit
-                            ? 'Update'
-                            : (widget.creatingSelf ? 'Continue' : 'Save')),
                   ),
                   if (isEdit && _editing?.isSelf == false) ...[
-                    const SizedBox(height: AppDimens.spacingL),
-                    OutlinedButton(
+                    const SizedBox(height: AppDimens.spacingM),
+                    HkPrimaryButton(
+                      label: 'Delete Member',
+                      destructive: true,
+                      icon: Icons.delete_outline_rounded,
                       onPressed: _saving ? null : _delete,
-                      style: OutlinedButton.styleFrom(
-                          foregroundColor: Theme.of(context).colorScheme.error),
-                      child: const Text('Delete Member'),
                     ),
                   ],
                 ],
@@ -194,6 +243,7 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
           label: 'Full Name',
           required: true,
           value: _name,
+          placeholder: 'e.g. Priya Sharma',
           errorText: _errors['name'],
           onChanged: (v) => _update('name', () => _name = v),
         ),
@@ -209,27 +259,48 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
           onChanged: (v) => _update('date_of_birth', () => _dob = v),
         ),
         const SizedBox(height: AppDimens.spacingM),
-        AppDropdownField(
-          label: 'Sex',
-          value: _sex,
-          options: Member.sexes,
-          onChanged: (v) => setState(() => _sex = v),
-        ),
-        const SizedBox(height: AppDimens.spacingM),
-        AppDropdownField(
-          label: 'Relation',
-          required: true,
-          value: _relation,
-          errorText: _errors['relation'],
-          options: _relationOptions,
-          onChanged: (v) => _update('relation', () => _relation = v),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: AppDropdownField(
+                label: 'Sex',
+                value: _sex,
+                options: Member.sexes,
+                onChanged: (v) => setState(() => _sex = v),
+              ),
+            ),
+            const SizedBox(width: AppDimens.spacingM),
+            Expanded(
+              child: AppDropdownField(
+                label: 'Relation',
+                required: true,
+                value: _relation,
+                errorText: _errors['relation'],
+                options: _relationOptions,
+                onChanged: (v) => _update('relation', () => _relation = v),
+              ),
+            ),
+          ],
         ),
         if (!isEdit && !_isSelf) ...[
-          const SizedBox(height: AppDimens.spacingM),
-          AttestationChoice(
-            value: _attestation,
-            errorText: _errors['attestation'],
-            onChanged: (v) => _update('attestation', () => _attestation = v),
+          const SizedBox(height: AppDimens.spacingL),
+          HkCard(
+            color: _attestation != null
+                ? AppColors.primarySoft
+                : AppColors.surface,
+            borderColor: _errors['attestation'] != null
+                ? AppColors.error
+                : (_attestation != null
+                    ? AppColors.primary
+                    : AppColors.border),
+            showShadow: false,
+            padding: const EdgeInsets.all(14),
+            child: AttestationChoice(
+              value: _attestation,
+              errorText: _errors['attestation'],
+              onChanged: (v) => _update('attestation', () => _attestation = v),
+            ),
           ),
         ],
       ];

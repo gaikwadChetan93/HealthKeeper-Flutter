@@ -4,10 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/models/lab.dart';
+import '../../../core/state/api_providers.dart';
 import '../../../core/state/lab_providers.dart';
+import '../../../core/widgets/active_member_bar.dart';
 import '../../../core/widgets/animated_fab.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/shimmer_loading.dart';
 import '../../../core/widgets/standard_app_header.dart';
@@ -16,7 +22,7 @@ import '../widgets/add_lab_choice.dart';
 import '../widgets/lab_result_tile.dart';
 import '../widgets/pending_uploads.dart';
 
-/// A member's lab results: latest of each test grouped by panel, and the reports.
+/// A member's lab results: latest of each test grouped by panel, and reports.
 class LabResultsScreen extends ConsumerStatefulWidget {
   final String memberId;
 
@@ -35,40 +41,73 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
         icon: Icons.biotech_outlined,
         title: 'No Lab Results Yet',
         description:
-            'Add the results from a lab report to see them here and follow how they change.',
+            'Upload a lab PDF or type in results to track how values change over time.',
         ctaLabel: 'Add Lab Results',
         onCta: _add,
       );
 
   @override
   Widget build(BuildContext context) {
+    final member = ref.watch(memberProvider(widget.memberId));
+    final members = ref.watch(membersProvider).valueOrNull ?? const [];
+    final colorIndex =
+        members.indexWhere((m) => m.id == widget.memberId).clamp(0, 99);
+
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           StandardAppHeader(title: 'Lab Results', onBack: () => context.pop()),
+          if (member != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                2,
+                AppDimens.spacingL,
+                8,
+              ),
+              child: ActiveMemberContextPill(
+                member: member,
+                colorIndex: colorIndex,
+              ),
+            ),
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(
+            padding: const EdgeInsets.fromLTRB(
+              AppDimens.spacingL,
+              0,
+              AppDimens.spacingL,
+              10,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(
                     value: 0,
                     label: Text('By test'),
-                    icon: Icon(Icons.biotech_outlined, size: 18)),
-                ButtonSegment(
+                    icon: Icon(Icons.biotech_outlined, size: 18),
+                  ),
+                  ButtonSegment(
                     value: 1,
                     label: Text('Reports'),
-                    icon: Icon(Icons.description_outlined, size: 18)),
-              ],
-              selected: {_tab},
-              showSelectedIcon: false,
-              onSelectionChanged: (v) => setState(() => _tab = v.first),
+                    icon: Icon(Icons.description_outlined, size: 18),
+                  ),
+                ],
+                selected: {_tab},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => setState(() => _tab = v.first),
+              ),
             ),
           ),
           PendingUploads(memberId: widget.memberId),
           Expanded(child: _tab == 0 ? _byTest() : _reports()),
         ],
       ),
-      floatingActionButton: AnimatedFab(onPressed: _add),
+      floatingActionButton: AnimatedFab(
+        tooltip: 'Add Lab Results',
+        onPressed: _add,
+      ),
     );
   }
 
@@ -77,40 +116,81 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
     return summary.when(
       loading: () => const ShimmerLoading(),
       error: (e, _) => LoadErrorView(
-          error: e,
-          onRetry: () => ref.invalidate(labSummaryProvider(widget.memberId))),
+        error: e,
+        onRetry: () => ref.invalidate(labSummaryProvider(widget.memberId)),
+      ),
       data: (tests) {
         if (tests.isEmpty) return _empty();
-        final theme = Theme.of(context);
         final flagged = tests.where((t) => t.latest.isFlagged).length;
         final rows = <Widget>[
           if (flagged > 0)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-              child: Text(
-                  '$flagged of ${tests.length} latest results are outside their range',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                2,
+                AppDimens.spacingL,
+                8,
+              ),
+              child: HkCard(
+                color: AppColors.warningBg,
+                borderColor: AppColors.warningBorder,
+                showShadow: false,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.warning,
+                      size: 19,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '$flagged of ${tests.length} latest results are outside their reference range',
+                        style: AppTypography.bodySecondary.copyWith(
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
         ];
         String? category;
         for (final t in tests) {
           if (t.category != category) {
             category = t.category;
-            rows.add(Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text(category,
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: theme.colorScheme.primary)),
-            ));
+            rows.add(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppDimens.spacingL,
+                  14,
+                  AppDimens.spacingL,
+                  6,
+                ),
+                child: Text(
+                  category.toUpperCase(),
+                  style: AppTypography.eyebrow.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            );
           }
-          rows.add(LabResultTile(
-            result: t.latest,
-            showDate: true,
-            trailingNote: _change(t),
-            onTap: () =>
-                context.push(Routes.labTest(widget.memberId, t.testId)),
-          ));
+          rows.add(
+            LabResultTile(
+              result: t.latest,
+              showDate: true,
+              trailingNote: _change(t),
+              onTap: () =>
+                  context.push(Routes.labTest(widget.memberId, t.testId)),
+            ),
+          );
         }
         rows.add(const SizedBox(height: 96));
         return RefreshIndicator(
@@ -136,15 +216,16 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
     return reports.when(
       loading: () => const ShimmerLoading(),
       error: (e, _) => LoadErrorView(
-          error: e,
-          onRetry: () => ref.invalidate(labReportsProvider(widget.memberId))),
+        error: e,
+        onRetry: () => ref.invalidate(labReportsProvider(widget.memberId)),
+      ),
       data: (list) => list.isEmpty
           ? _empty()
           : RefreshIndicator(
               onRefresh: () =>
                   ref.refresh(labReportsProvider(widget.memberId).future),
               child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 96),
+                padding: const EdgeInsets.only(top: 4, bottom: 96),
                 itemCount: list.length,
                 itemBuilder: (_, i) => _ReportCard(report: list[i]),
               ),
@@ -159,24 +240,80 @@ class _ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: ListTile(
-        leading: const Icon(Icons.description_outlined),
-        title: Text(DateFormat('d MMM yyyy').format(report.reportDate),
-            style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([
-          if (report.labName != null) report.labName!,
-          '${report.resultCount} result${report.resultCount == 1 ? '' : 's'}',
-        ].join(' · ')),
-        trailing: report.flaggedCount == 0
-            ? null
-            : Text('${report.flaggedCount} outside range',
-                style: TextStyle(
-                    color: LabFormat.color('high', theme.colorScheme),
-                    fontSize: 12)),
+    final meta = [
+      if (report.labName != null) report.labName!,
+      '${report.resultCount} result${report.resultCount == 1 ? '' : 's'}',
+    ].join(' · ');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.spacingL,
+        vertical: 4,
+      ),
+      child: HkCard(
+        radius: AppDimens.radiusTile,
+        padding: const EdgeInsets.all(14),
         onTap: () => context.push(Routes.labReport(report.id)),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.blueSoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.description_outlined,
+                color: AppColors.blueAccent,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    DateFormat('d MMM yyyy').format(report.reportDate),
+                    style: AppTypography.cardTitle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(meta, style: AppTypography.caption),
+                ],
+              ),
+            ),
+            if (report.flaggedCount > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.errorBg,
+                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                  border: Border.all(color: AppColors.errorBorder),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 12,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${report.flaggedCount} flagged',
+                      style: AppTypography.captionSmall.copyWith(
+                        color: AppColors.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textFaint),
+          ],
+        ),
       ),
     );
   }

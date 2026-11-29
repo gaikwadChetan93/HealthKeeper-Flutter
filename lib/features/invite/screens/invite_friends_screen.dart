@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
 class InviteFriendsScreen extends StatelessWidget {
@@ -9,10 +13,8 @@ class InviteFriendsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
@@ -20,74 +22,58 @@ class InviteFriendsScreen extends StatelessWidget {
             onBack: () => context.pop(),
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppDimens.spacingXXL),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.card_giftcard,
-                      size: 56,
-                      color: colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(height: AppDimens.spacingXXL),
-                  Text(
-                    'Share Health Keeper',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.spacingL),
-                  Text(
-                    'Help your friends and family take control of their '
-                    'health. Share Health Keeper and empower everyone to '
-                    'track their wellness journey.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.spacingS),
-                  Text(
-                    'Because good health is best shared with the people '
-                    'you care about.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontStyle: FontStyle.italic,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: AppDimens.spacingXXL),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        // TODO: Use share_plus to share app link
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Share sheet coming soon!'),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.share),
-                      label: const Text('Share with Friends'),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppDimens.spacingL,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppDimens.spacingXL),
+                child: HkCard(
+                  large: true,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 84,
+                        height: 84,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryContainer,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.card_giftcard_rounded,
+                          size: 40,
+                          color: AppColors.primary,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Share Health Keeper',
+                        style: AppTypography.detailTitle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Help your friends and family keep medical records, lab reports, and health vitals organised in one place.',
+                        style: AppTypography.body,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 22),
+                      HkPrimaryButton(
+                        label: 'Share Link Coming Soon',
+                        icon: Icons.share_outlined,
+                        secondary: true,
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'System share sheet will be enabled once the store listing link is published.',
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

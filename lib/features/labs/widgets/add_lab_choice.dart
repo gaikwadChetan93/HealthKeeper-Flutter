@@ -4,63 +4,176 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
+import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/state/lab_upload_providers.dart';
+import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/load_error_view.dart';
 
 /// "Upload a report" (a PDF or a photo) or "Type in results".
 Future<void> showAddLabChoice(
-    BuildContext context, WidgetRef ref, String memberId) {
+  BuildContext context,
+  WidgetRef ref,
+  String memberId,
+) {
   return showModalBottomSheet<void>(
     context: context,
     builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(
-          leading: const Icon(Icons.upload_file),
-          title: const Text('Upload a report'),
-          subtitle: const Text(
-              'A PDF or a photo. We read the values for you to check'),
-          onTap: () {
-            Navigator.pop(c);
-            uploadLabReport(context, ref, memberId);
-          },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Add Lab Results', style: AppTypography.detailTitle),
+            const SizedBox(height: 4),
+            Text(
+              'Choose how you’d like to add this lab report.',
+              style: AppTypography.bodySecondary,
+            ),
+            const SizedBox(height: 16),
+            HkCard(
+              padding: const EdgeInsets.all(14),
+              showShadow: false,
+              onTap: () {
+                Navigator.pop(c);
+                uploadLabReport(context, ref, memberId);
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.upload_file_rounded,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Upload a report',
+                          style: AppTypography.cardTitle,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'A PDF or a photo. We extract the values for you to verify before saving',
+                          style: AppTypography.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textFaint,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            HkCard(
+              padding: const EdgeInsets.all(14),
+              showShadow: false,
+              onTap: () {
+                Navigator.pop(c);
+                context.push(Routes.labAdd(memberId));
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.blueSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.edit_note_rounded,
+                      color: AppColors.blueAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Type in results manually',
+                          style: AppTypography.cardTitle,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Enter values from a printed or paper lab report',
+                          style: AppTypography.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textFaint,
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        ListTile(
-          leading: const Icon(Icons.edit_note),
-          title: const Text('Type in results'),
-          subtitle: const Text('From a paper report'),
-          onTap: () {
-            Navigator.pop(c);
-            context.push(Routes.labAdd(memberId));
-          },
-        ),
-      ]),
+      ),
     ),
   );
 }
 
 /// Picks a PDF or an image (a photo or scan of the report), sends it, and opens the status screen while the server reads it.
 Future<void> uploadLabReport(
-    BuildContext context, WidgetRef ref, String memberId) async {
+  BuildContext context,
+  WidgetRef ref,
+  String memberId,
+) async {
   final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp']);
+    type: FileType.custom,
+    allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+  );
   if (file == null || !context.mounted) return;
   final bytes = await file.readAsBytes();
   if (!context.mounted) return;
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const PopScope(
+    builder: (_) => PopScope(
       canPop: false,
       child: AlertDialog(
-        content: Row(children: [
-          SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2.4)),
-          SizedBox(width: 18),
-          Expanded(child: Text('Uploading report…')),
-        ]),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.radiusCardM),
+        ),
+        content: Row(
+          children: [
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Uploading report…', style: AppTypography.cardTitle),
+                  const SizedBox(height: 2),
+                  Text(file.name, style: AppTypography.caption),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

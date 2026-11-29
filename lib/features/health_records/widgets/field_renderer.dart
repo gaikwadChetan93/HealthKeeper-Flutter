@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_shadows.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/models/field_descriptor.dart';
 import '../../../core/widgets/app_date_picker_field.dart';
@@ -40,7 +41,18 @@ class FieldRenderer extends StatelessWidget {
           errorText: error,
           required: d.required,
           keyboardType: TextInputType.numberWithOptions(decimal: d.decimal),
-          suffixText: d.unit,
+          suffixIcon: d.unit != null
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Text(
+                    d.unit!,
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textMuted3,
+                    ),
+                  ),
+                )
+              : null,
           onChanged: (v) => onChanged(v),
         ),
       DateFieldDescriptor d => AppDatePickerField(
@@ -63,14 +75,17 @@ class FieldRenderer extends StatelessWidget {
           onChanged: (v) => onChanged(v),
         ),
       TimeFieldDescriptor d => AppTextField(
-          // Read-only and filled by the picker, so rebuild when the value changes.
           key: ValueKey(value),
           label: d.label,
           value: value as String?,
           errorText: error,
           required: d.required,
           readOnly: true,
-          suffixIcon: const Icon(Icons.access_time, size: 20),
+          suffixIcon: const Icon(
+            Icons.access_time_rounded,
+            size: 19,
+            color: AppColors.primary,
+          ),
           onTap: () async {
             final time = await showTimePicker(
               context: context,
@@ -91,25 +106,43 @@ class FieldRenderer extends StatelessWidget {
           options: d.options,
           onChanged: (v) => onChanged(v),
         ),
-      BooleanFieldDescriptor d => Row(
-          children: [
-            Expanded(child: Text(d.label, style: AppTypography.cardTitle)),
-            Switch(
-              value: value as bool? ?? false,
-              onChanged: (v) => onChanged(v),
-              activeThumbColor: AppColors.onPrimary,
-              activeTrackColor: AppColors.primary,
-            ),
-          ],
+      BooleanFieldDescriptor d => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppShadows.subtle,
+          ),
+          child: Row(
+            children: [
+              Expanded(child: Text(d.label, style: AppTypography.cardTitle)),
+              Switch(
+                value: value as bool? ?? false,
+                onChanged: (v) => onChanged(v),
+                activeThumbColor: AppColors.onPrimary,
+                activeTrackColor: AppColors.primary,
+              ),
+            ],
+          ),
         ),
-      FileFieldDescriptor d => _FilePlaceholder(label: d.label),
+      FileFieldDescriptor d => _AttachmentInfoRow(label: d.label),
       MeasurementFieldDescriptor d => AppTextField(
           label: d.label,
           value: value?.toString(),
           errorText: error,
           required: d.required,
           keyboardType: TextInputType.numberWithOptions(decimal: d.decimal),
-          suffixText: d.unitType.defaultUnit,
+          suffixIcon: Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Text(
+              d.unitType.defaultUnit,
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.textMuted3,
+              ),
+            ),
+          ),
           onChanged: (v) => onChanged(v),
         ),
     };
@@ -123,33 +156,37 @@ TimeOfDay? _parseTime(String? hhmm) {
   return h == null || m == null ? null : TimeOfDay(hour: h, minute: m);
 }
 
-class _FilePlaceholder extends StatelessWidget {
+class _AttachmentInfoRow extends StatelessWidget {
   final String label;
-  const _FilePlaceholder({required this.label});
+  const _AttachmentInfoRow({required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Attachments arrive in a later update'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      },
-      borderRadius: BorderRadius.circular(AppDimens.radiusChip),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Row(
         children: [
-          const Icon(Icons.attach_file, size: 18, color: AppColors.primary),
+          const Icon(
+            Icons.attach_file_rounded,
+            size: 18,
+            color: AppColors.textMuted3,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label.toUpperCase(), style: AppTypography.eyebrow.copyWith(letterSpacing: .05)),
-                const SizedBox(height: 3),
-                Text('Tap to attach files', style: AppTypography.caption.copyWith(color: AppColors.primary)),
+                Text(label.toUpperCase(), style: AppTypography.eyebrow),
+                const SizedBox(height: 2),
+                Text(
+                  'File uploads are currently supported in Lab Reports (PDF).',
+                  style: AppTypography.caption,
+                ),
               ],
             ),
           ),

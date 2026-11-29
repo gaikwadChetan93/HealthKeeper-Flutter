@@ -3,13 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Manrope type system for the Health Keeper redesign.
+/// Manrope typography system unified across Splash, Onboarding, and the app.
 ///
-/// [textTheme] fills the standard Material slots (used by default widget
-/// theming — buttons, app bars, dialogs). For everything screen-specific —
-/// eyebrow labels, hero greetings, metric values — use the named styles
-/// below instead; the design leans on sizes/weights that don't map cleanly
-/// onto the 13 Material roles.
+/// Prioritises clarity, generous line-height, and tabular figures for health
+/// measurements so older adults and non-technical users can read effortlessly.
 class AppTypography {
   AppTypography._();
 
@@ -27,7 +24,8 @@ class AppTypography {
       height: height,
       letterSpacing: letterSpacing,
       color: color,
-      fontFeatures: tabularFigures ? const [FontFeature.tabularFigures()] : null,
+      fontFeatures:
+          tabularFigures ? const [FontFeature.tabularFigures()] : null,
     );
   }
 
@@ -36,176 +34,239 @@ class AppTypography {
   // ---------------------------------------------------------------------
 
   static TextTheme get textTheme => TextTheme(
-        displayLarge: _m(size: 46, weight: FontWeight.w800, height: 1, letterSpacing: -.045, tabularFigures: true),
-        displayMedium: _m(size: 34, weight: FontWeight.w800, height: 1.15, letterSpacing: -.035),
-        displaySmall: _m(size: 29, weight: FontWeight.w800, height: 1.2, letterSpacing: -.035),
-        headlineLarge: _m(size: 26, weight: FontWeight.w800, height: 1.2, letterSpacing: -.035),
-        headlineMedium: _m(size: 23, weight: FontWeight.w800, height: 1.25, letterSpacing: -.03),
-        headlineSmall: _m(size: 21, weight: FontWeight.w800, height: 1.28, letterSpacing: -.03),
-        titleLarge: _m(size: 18, weight: FontWeight.w800, height: 1.2, letterSpacing: -.02),
-        titleMedium: _m(size: 15, weight: FontWeight.w700, height: 1.3, letterSpacing: -.01),
-        titleSmall: _m(size: 13, weight: FontWeight.w700, height: 1.3, letterSpacing: -.01),
-        bodyLarge: _m(size: 14, weight: FontWeight.w500, height: 1.6),
-        bodyMedium: _m(size: 12.5, weight: FontWeight.w500, height: 1.55),
-        bodySmall: _m(size: 11.5, weight: FontWeight.w500, height: 1.5),
-        labelLarge: _m(size: 13, weight: FontWeight.w700, height: 1.2),
-        labelMedium: _m(size: 11.5, weight: FontWeight.w600, height: 1.3),
-        labelSmall: _m(size: 10, weight: FontWeight.w700, height: 1, letterSpacing: .1),
+        displayLarge: _m(
+          size: 42,
+          weight: FontWeight.w800,
+          height: 1.05,
+          letterSpacing: -1.2,
+          tabularFigures: true,
+        ),
+        displayMedium: _m(
+          size: 32,
+          weight: FontWeight.w800,
+          height: 1.15,
+          letterSpacing: -0.8,
+        ),
+        displaySmall: _m(
+          size: 28,
+          weight: FontWeight.w800,
+          height: 1.2,
+          letterSpacing: -0.6,
+        ),
+        headlineLarge: _m(
+          size: 25,
+          weight: FontWeight.w800,
+          height: 1.22,
+          letterSpacing: -0.5,
+        ),
+        headlineMedium: _m(
+          size: 22,
+          weight: FontWeight.w800,
+          height: 1.25,
+          letterSpacing: -0.4,
+        ),
+        headlineSmall: _m(
+          size: 20,
+          weight: FontWeight.w800,
+          height: 1.28,
+          letterSpacing: -0.3,
+        ),
+        titleLarge: _m(
+          size: 18,
+          weight: FontWeight.w700,
+          height: 1.25,
+          letterSpacing: -0.2,
+        ),
+        titleMedium: _m(
+          size: 16,
+          weight: FontWeight.w700,
+          height: 1.3,
+          letterSpacing: -0.1,
+        ),
+        titleSmall: _m(
+          size: 14,
+          weight: FontWeight.w700,
+          height: 1.32,
+        ),
+        bodyLarge: _m(
+          size: 15,
+          weight: FontWeight.w500,
+          height: 1.55,
+        ),
+        bodyMedium: _m(
+          size: 14,
+          weight: FontWeight.w500,
+          height: 1.5,
+        ),
+        bodySmall: _m(
+          size: 12.5,
+          weight: FontWeight.w500,
+          height: 1.45,
+        ),
+        labelLarge: _m(
+          size: 14,
+          weight: FontWeight.w700,
+          height: 1.2,
+        ),
+        labelMedium: _m(
+          size: 12.5,
+          weight: FontWeight.w600,
+          height: 1.3,
+        ),
+        labelSmall: _m(
+          size: 11,
+          weight: FontWeight.w700,
+          height: 1.2,
+          letterSpacing: 0.2,
+        ),
       );
 
   // ---------------------------------------------------------------------
-  // Design-specific named styles
+  // Named Clinical UI Styles
   // ---------------------------------------------------------------------
 
-  /// Small uppercase kicker label, e.g. "MANAGING", "STEP 1 OF 4".
+  /// Uppercase kicker label, e.g. "ACTIVE MEMBER", "STEP 1 OF 3".
   static TextStyle get eyebrow => _m(
-        size: 9.5,
+        size: 10.5,
         weight: FontWeight.w700,
-        height: 1,
-        letterSpacing: .12,
-        color: AppColors.textMuted2,
+        height: 1.1,
+        letterSpacing: 0.9,
+        color: AppColors.textMuted,
       );
 
-  /// Uppercase field label used in form inputs (e.g. "VISIT DATE",
-  /// "HOSPITAL / CLINIC"). Slightly larger and noticeably darker than
-  /// [eyebrow] — that style's light `textMuted2` all but disappears against
-  /// the white field background, which is exactly what this exists to fix.
+  /// High-contrast uppercase field label in forms.
   static TextStyle get fieldLabel => _m(
-        size: 11,
+        size: 11.5,
         weight: FontWeight.w700,
-        height: 1,
-        letterSpacing: .05,
+        height: 1.15,
+        letterSpacing: 0.6,
         color: AppColors.textMuted5,
       );
 
-  /// Large hero greeting on Home ("Let's start your health record, Rahul.").
+  /// Hero greeting on Home Dashboard.
   static TextStyle get heroTitle => _m(
-        size: 27,
+        size: 25,
         weight: FontWeight.w800,
-        height: 1.2,
-        letterSpacing: -.035,
+        height: 1.22,
+        letterSpacing: -0.5,
         color: AppColors.ink,
       );
 
-  /// Top-level screen title (Records / Vitals / Documents / Settings).
+  /// Top-level tab screen title.
   static TextStyle get screenTitle => _m(
-        size: 26,
+        size: 24,
         weight: FontWeight.w800,
         height: 1.2,
-        letterSpacing: -.035,
+        letterSpacing: -0.45,
         color: AppColors.ink,
       );
 
-  /// Detail-screen title (record detail, document viewer, onboarding step).
+  /// Detail and pushed screen title.
   static TextStyle get detailTitle => _m(
-        size: 22,
+        size: 19,
         weight: FontWeight.w800,
         height: 1.25,
-        letterSpacing: -.03,
+        letterSpacing: -0.25,
         color: AppColors.ink,
       );
 
-  /// Section header within a screen ("Needs attention", "Recent activity").
+  /// Section header within a screen.
   static TextStyle get sectionTitle => _m(
-        size: 15,
+        size: 15.5,
         weight: FontWeight.w700,
         height: 1.3,
-        letterSpacing: -.01,
+        letterSpacing: -0.15,
         color: AppColors.ink,
       );
 
   /// Card / list-tile primary title.
   static TextStyle get cardTitle => _m(
-        size: 13.5,
+        size: 14.5,
         weight: FontWeight.w600,
-        height: 1.3,
+        height: 1.35,
         color: AppColors.ink,
       );
 
-  /// Primary body copy (paragraphs, descriptions).
+  /// Primary readable body copy.
   static TextStyle get body => _m(
-        size: 13,
-        weight: FontWeight.w400,
-        height: 1.65,
+        size: 14,
+        weight: FontWeight.w500,
+        height: 1.55,
         color: AppColors.textMuted4,
       );
 
-  /// Secondary body copy, slightly smaller / muted.
+  /// Secondary supporting description.
   static TextStyle get bodySecondary => _m(
-        size: 11.5,
+        size: 12.5,
         weight: FontWeight.w500,
-        height: 1.55,
+        height: 1.5,
         color: AppColors.textMuted3,
       );
 
   /// Caption / meta text (dates, counts, sub-labels).
   static TextStyle get caption => _m(
-        size: 11,
+        size: 12,
         weight: FontWeight.w500,
         height: 1.4,
         color: AppColors.textMuted,
       );
 
-  /// Smallest caption, e.g. timestamps in a list.
+  /// Smallest caption, e.g. chart axis ticks and audit timestamps.
   static TextStyle get captionSmall => _m(
-        size: 10,
+        size: 11,
         weight: FontWeight.w600,
-        height: 1.2,
-        color: AppColors.textMuted2,
+        height: 1.25,
+        color: AppColors.textMuted,
       );
 
   /// Button / CTA label.
   static TextStyle get button => _m(
-        size: 13,
+        size: 14.5,
         weight: FontWeight.w700,
-        height: 1,
+        height: 1.15,
       );
 
   /// Chip / pill label.
   static TextStyle get chip => _m(
-        size: 11.5,
+        size: 12,
         weight: FontWeight.w600,
-        height: 1,
+        height: 1.15,
       );
 
   // -- Metrics (always tabular figures) ----------------------------------
 
-  /// Huge metric, e.g. the 122/79 blood-pressure readout.
   static TextStyle get metricHero => _m(
-        size: 46,
+        size: 40,
         weight: FontWeight.w800,
-        height: 1,
-        letterSpacing: -.045,
+        height: 1.05,
+        letterSpacing: -1.0,
         color: AppColors.ink,
         tabularFigures: true,
       );
 
-  /// Large metric, e.g. a vital-entry keypad value.
   static TextStyle get metricLarge => _m(
-        size: 30,
-        weight: FontWeight.w700,
-        height: 1,
-        letterSpacing: -.04,
+        size: 28,
+        weight: FontWeight.w800,
+        height: 1.08,
+        letterSpacing: -0.6,
         color: AppColors.ink,
         tabularFigures: true,
       );
 
-  /// Medium metric, e.g. snapshot strip values.
   static TextStyle get metricMedium => _m(
         size: 21,
         weight: FontWeight.w700,
-        height: 1.1,
-        letterSpacing: -.03,
+        height: 1.15,
+        letterSpacing: -0.35,
         color: AppColors.ink,
         tabularFigures: true,
       );
 
-  /// Small metric, e.g. stat-tile values.
   static TextStyle get metricSmall => _m(
         size: 16,
         weight: FontWeight.w700,
-        height: 1.1,
-        letterSpacing: -.02,
+        height: 1.15,
+        letterSpacing: -0.2,
         color: AppColors.ink,
         tabularFigures: true,
       );

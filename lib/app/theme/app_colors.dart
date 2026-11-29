@@ -1,159 +1,193 @@
 import 'package:flutter/material.dart';
 
-/// Health Keeper redesign palette — forest green (#1E4D3B) on bone (#F2EEE6).
+import '../../features/auth/theme/hk_brand_tokens.dart';
+
+/// Health Keeper unified light-first design palette.
 ///
-/// Tokens are named by role (background / surface / border / ink / muted)
-/// rather than by raw hue, so screens read `AppColors.ink` instead of a hex
-/// literal. Source of truth: the Claude Design export's `Health Keeper.dc.html`.
+/// Extends [HkBrandTokens] (Midnight Navy, Clinical Teal, Sapphire Blue, and
+/// Electric Cyan from the Splash & Onboarding brand identity) into a calm,
+/// clinical-minimalist light experience built on pure white cards and cool
+/// mist neutral surfaces.
 class AppColors {
   AppColors._();
 
   // ---------------------------------------------------------------------
-  // Brand
+  // Brand & Core Accents (derived from HkBrandTokens)
   // ---------------------------------------------------------------------
 
-  /// Primary brand green. Buttons, active tab, links, focus rings.
-  static const primary = Color(0xFF1E4D3B);
+  /// Primary brand ink & high-trust clinical navy (matches HkBrandTokens.navyDeep).
+  static const navy = HkBrandTokens.navyDeep;
+  static const navyAbyss = HkBrandTokens.navyAbyss;
+  static const navyMid = HkBrandTokens.navyMid;
+
+  /// Primary interactive brand accent — Clinical Teal (WCAG AA on white).
+  static const primary = Color(0xFF0F766E);
 
   /// Pressed / hovered state of [primary].
-  static const primaryDark = Color(0xFF143329);
+  static const primaryDark = Color(0xFF115E59);
 
-  /// Tinted green surface used behind chips, badges and the "Active" pill.
-  static const primaryContainer = Color(0xFFE7EEE9);
+  /// Bright teal highlight (matches HkBrandTokens.tealAccent).
+  static const tealBright = HkBrandTokens.tealAccent;
 
-  /// Slightly deeper tinted green surface used for privacy/trust callouts.
-  static const primarySoft = Color(0xFFEAF0EB);
+  /// Sapphire blue secondary highlight (matches HkBrandTokens.blueAccent).
+  static const blueAccent = Color(0xFF2563EB);
+  static const blueSoft = Color(0xFFEFF6FF);
 
-  /// Border colour paired with [primarySoft] callouts.
-  static const primarySoftBorder = Color(0xFFD8E3DB);
+  /// Electric cyan micro-highlight (matches HkBrandTokens.cyanElectric).
+  static const cyanAccent = Color(0xFF0891B2);
+  static const cyanGlow = HkBrandTokens.cyanElectric;
 
-  /// Off-white text/icons drawn on top of [primary] or [inkStrong].
-  static const onPrimary = Color(0xFFF7F4EE);
+  /// Soft teal-tinted surface behind active pills, badges, and trust callouts.
+  static const primaryContainer = Color(0xFFE6F4F1);
+  static const primarySoft = Color(0xFFF0FAF8);
+  static const primarySoftBorder = Color(0xFFC7E7E1);
 
-  // Backward-compatible aliases used before the redesign.
+  /// Crisp white/off-white text & icons on top of [primary] or [navy].
+  static const onPrimary = Color(0xFFFFFFFF);
   static const primaryLight = primaryContainer;
 
   // ---------------------------------------------------------------------
-  // Background / surface / border
+  // Light-First Canvas, Surfaces & Hairlines
   // ---------------------------------------------------------------------
 
-  /// App canvas colour ("bone"). Scaffold background.
-  static const background = Color(0xFFF2EEE6);
+  /// Soft neutral cool-mist canvas for all authenticated screens.
+  static const background = Color(0xFFF4F7FA);
 
-  /// Card / sheet / list-tile fill.
+  /// Pure white elevated card / sheet / tile surface.
   static const surface = Color(0xFFFFFFFF);
 
-  /// Neutral warm surface used for stat tiles, tag chips, subtle callouts.
-  static const surfaceMuted = Color(0xFFEFEBE1);
+  /// Subtle cool slate surface for stat tiles, tag chips, and recessed groups.
+  static const surfaceMuted = Color(0xFFECF1F6);
 
-  /// Hairline border around cards and tiles.
-  static const border = Color(0xFFE3DED3);
+  /// Crisp hairline border around cards, inputs, and tiles.
+  static const border = Color(0xFFDCE4EE);
 
-  /// Lighter divider between rows inside a card.
-  static const divider = Color(0xFFEDE9DF);
+  /// Soft divider between rows inside a card.
+  static const divider = Color(0xFFE8EEF5);
 
-  /// Even lighter divider used inside dense field lists.
-  static const dividerFaint = Color(0xFFF3F0E8);
+  /// Faint divider inside dense form field groups.
+  static const dividerFaint = Color(0xFFF1F5F9);
 
-  /// Dashed-border colour for "add" affordances.
-  static const borderDashed = Color(0xFFCFC8BA);
+  /// Dashed border for "add" affordances.
+  static const borderDashed = Color(0xFFCBD5E1);
 
   // ---------------------------------------------------------------------
-  // Text
+  // Typography Ink Hierarchy (high readability for older adults)
   // ---------------------------------------------------------------------
 
-  /// Primary reading text ("ink").
-  static const ink = Color(0xFF17211C);
+  /// Primary reading ink — deep clinical navy-slate.
+  static const ink = Color(0xFF0F172A);
 
-  /// Deepest ink — used for dark surfaces (splash, doc viewer, scanner bg).
-  static const inkStrong = Color(0xFF143329);
+  /// Deepest brand navy for dark headers, tooltips, and splash handoff.
+  static const inkStrong = HkBrandTokens.navyDeep;
 
-  /// Secondary text — captions, meta rows, muted labels.
-  static const textMuted = Color(0xFF8A9490);
+  /// Secondary text — captions, metadata, muted labels (WCAG AA on white).
+  static const textMuted = Color(0xFF64748B);
 
-  /// Tertiary text — dates, eyebrow labels, timestamps.
-  static const textMuted2 = Color(0xFFA6ACA5);
+  /// Tertiary text — eyebrow labels, timestamps.
+  static const textMuted2 = Color(0xFF64748B);
 
   /// Body copy in secondary paragraphs (onboarding, empty states).
-  static const textMuted3 = Color(0xFF6E7873);
+  static const textMuted3 = Color(0xFF475569);
 
-  /// Slightly darker muted body text.
-  static const textMuted4 = Color(0xFF5A655F);
+  /// Primary prose body copy.
+  static const textMuted4 = Color(0xFF334155);
 
-  /// Default icon / label colour on nav and secondary actions.
-  static const textMuted5 = Color(0xFF4C5852);
+  /// Default icon / label colour on nav, field labels, and secondary actions.
+  static const textMuted5 = Color(0xFF334155);
 
-  /// Faint text — chevrons, disabled affordances.
-  static const textFaint = Color(0xFFC2C8C2);
+  /// Subtle chevrons & disabled affordances.
+  static const textFaint = Color(0xFF94A3B8);
 
   /// Faintest text — chart axis labels.
-  static const textFaint2 = Color(0xFFB4BAB4);
+  static const textFaint2 = Color(0xFF64748B);
 
   // ---------------------------------------------------------------------
-  // Status
+  // Semantic Status Colors (accessible contrast + paired with icons/labels)
   // ---------------------------------------------------------------------
 
-  static const success = Color(0xFF2F6B4F);
-  static const successBg = Color(0xFFE7EEE9);
+  static const success = Color(0xFF0F766E);
+  static const successBg = Color(0xFFECFDF5);
+  static const successBorder = Color(0xFFA7F3D0);
 
-  static const warning = Color(0xFF8C5F22);
-  static const warningBg = Color(0xFFF8EFE3);
-  static const warningSurface = Color(0xFFFBF6EE);
-  static const warningBorder = Color(0xFFEADCC6);
+  static const warning = Color(0xFFB45309);
+  static const warningBg = Color(0xFFFFFBEB);
+  static const warningSurface = Color(0xFFFFFBEB);
+  static const warningBorder = Color(0xFFFDE68A);
 
-  static const error = Color(0xFFA2402F);
-  static const errorBg = Color(0xFFFCF6F4);
-  static const errorBorder = Color(0xFFE7D3CE);
-
-  // ---------------------------------------------------------------------
-  // Dark surfaces (splash / scanner / document viewer)
-  // ---------------------------------------------------------------------
-
-  static const splashBackground = Color(0xFF143329);
-  static const scannerBackground = Color(0xFF0D1310);
-  static const scannerGlow = Color(0xFF25302A);
-  static const scanGuide = Color(0xFF9BC7AC);
+  static const error = Color(0xFFB91C1C);
+  static const errorBg = Color(0xFFFEF2F2);
+  static const errorBorder = Color(0xFFFECACA);
 
   // ---------------------------------------------------------------------
-  // Accent hues — shared across vital tiles and record categories
+  // Brand Gradients (restrained light-first + selective dark splash)
   // ---------------------------------------------------------------------
 
-  static const hueBloodPressure = Color(0xFFB4553F);
-  static const hueHeartRate = Color(0xFFA8455C);
-  static const hueGlucose = Color(0xFF7A5AA0);
-  static const hueOxygen = Color(0xFF3D6E8F);
-  static const hueWeight = Color(0xFF2F6B4F);
-  static const hueTemperature = Color(0xFFB07C3A);
-  static const hueSleep = Color(0xFF4F5B9E);
-  static const hueHydration = Color(0xFF3D8B8B);
-  static const hueActivity = Color(0xFF5E7C3A);
-  static const hueDocument = Color(0xFF6E7873);
+  static const LinearGradient brandHeaderGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF091428), Color(0xFF0F2942), Color(0xFF0D4F63)],
+  );
 
-  /// Blends [hue] over white the way the design's `color-mix(in oklab, hue
-  /// X%, #fff)` produces soft icon-chip backgrounds. `amount` is the
-  /// proportion of [hue] mixed in (design typically uses 0.10–0.16).
-  static Color tint(Color hue, [double amount = 0.13]) {
+  static const LinearGradient primaryCtaGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0F766E), Color(0xFF0D9488)],
+  );
+
+  static const LinearGradient subtleSurfaceGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFFFFFF), Color(0xFFF0F9FF)],
+  );
+
+  // ---------------------------------------------------------------------
+  // Dark surfaces (Splash & Onboarding brand intro only)
+  // ---------------------------------------------------------------------
+
+  static const splashBackground = HkBrandTokens.navyAbyss;
+  static const scannerBackground = HkBrandTokens.navyAbyss;
+  static const scannerGlow = HkBrandTokens.navySurface;
+  static const scanGuide = HkBrandTokens.cyanSoft;
+
+  // ---------------------------------------------------------------------
+  // Accent Hues — harmonized across vital tiles, record categories, avatars
+  // ---------------------------------------------------------------------
+
+  static const hueBloodPressure = Color(0xFFDC2626);
+  static const hueHeartRate = Color(0xFFE11D48);
+  static const hueGlucose = Color(0xFF7C3AED);
+  static const hueOxygen = Color(0xFF0284C7);
+  static const hueWeight = Color(0xFF0F766E);
+  static const hueTemperature = Color(0xFFD97706);
+  static const hueSleep = Color(0xFF4F46E5);
+  static const hueHydration = Color(0xFF0891B2);
+  static const hueActivity = Color(0xFF059669);
+  static const hueDocument = Color(0xFF334155);
+
+  /// Softly blends [hue] over white for icon-chip backgrounds.
+  static Color tint(Color hue, [double amount = 0.12]) {
     return Color.alphaBlend(hue.withValues(alpha: amount), surface);
   }
 
   // ---------------------------------------------------------------------
-  // Legacy / still-referenced tokens (retuned to the new palette)
+  // Legacy / Semantic Aliases
   // ---------------------------------------------------------------------
 
   static const mediumGray = textMuted;
   static const darkGray = ink;
 
-  static const darkSurface = Color(0xFF12181C);
-  static const darkSurfaceVariant = Color(0xFF1B2420);
-  static const darkOnSurfaceVariant = Color(0xFFAEB8B2);
+  static const darkSurface = HkBrandTokens.navyDeep;
+  static const darkSurfaceVariant = HkBrandTokens.navyMid;
+  static const darkOnSurfaceVariant = HkBrandTokens.textSecondary;
 
   static const avatarColors = [
-    hueWeight,
-    hueGlucose,
-    hueTemperature,
-    hueOxygen,
-    hueSleep,
-    hueHeartRate,
+    Color(0xFF0F766E), // Clinical Teal
+    Color(0xFF2563EB), // Sapphire Blue
+    Color(0xFF7C3AED), // Iris Violet
+    Color(0xFF0891B2), // Ocean Cyan
+    Color(0xFFD97706), // Warm Amber
+    Color(0xFFE11D48), // Rose Pulse
   ];
 
   static const zoneCriticalLow = error;
@@ -161,20 +195,19 @@ class AppColors {
   static const zoneNormal = success;
   static const zoneCriticalHigh = error;
 
-  static const paywallPurple = Color(0xFF7A5AA0);
-  static const paywallPink = Color(0xFFA8455C);
-  static const paywallYellow = Color(0xFFB07C3A);
+  static const paywallPurple = blueAccent;
+  static const paywallPink = tealBright;
+  static const paywallYellow = warning;
 
   static const syncPending = warning;
   static const syncFailed = error;
   static const syncSuccess = success;
 
-  /// Get avatar color by index (cycles through palette).
   static Color getAvatarColor(int index) =>
       avatarColors[index % avatarColors.length];
 
   // ---------------------------------------------------------------------
-  // Material ColorScheme
+  // Material 3 ColorSchemes
   // ---------------------------------------------------------------------
 
   static const lightColorScheme = ColorScheme(
@@ -182,42 +215,44 @@ class AppColors {
     primary: primary,
     onPrimary: onPrimary,
     primaryContainer: primaryContainer,
-    onPrimaryContainer: primary,
-    secondary: hueOxygen,
+    onPrimaryContainer: primaryDark,
+    secondary: blueAccent,
     onSecondary: Colors.white,
-    secondaryContainer: Color(0xFFDCE7EC),
-    onSecondaryContainer: Color(0xFF17323F),
+    secondaryContainer: blueSoft,
+    onSecondaryContainer: navy,
     surface: surface,
     onSurface: ink,
-    surfaceContainerHighest: background,
+    surfaceContainerHighest: surfaceMuted,
     onSurfaceVariant: textMuted,
     error: error,
     onError: Colors.white,
+    errorContainer: errorBg,
+    onErrorContainer: error,
     outline: border,
     outlineVariant: divider,
     inverseSurface: inkStrong,
-    onInverseSurface: onPrimary,
+    onInverseSurface: Color(0xFFF4F8FC),
   );
 
   static const darkColorScheme = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFF9BC7AC),
-    onPrimary: Color(0xFF0D1F16),
-    primaryContainer: Color(0xFF24392E),
-    onPrimaryContainer: Color(0xFFCFE8D8),
-    secondary: Color(0xFF8FB6C9),
-    onSecondary: Color(0xFF0D1F16),
-    secondaryContainer: Color(0xFF223842),
-    onSecondaryContainer: Color(0xFFD6E7EC),
-    surface: darkSurface,
-    onSurface: Color(0xFFEDEAE1),
-    surfaceContainerHighest: darkSurfaceVariant,
-    onSurfaceVariant: darkOnSurfaceVariant,
-    error: Color(0xFFE5A498),
-    onError: Color(0xFF3A0A03),
-    outline: Color(0xFF3A443E),
-    outlineVariant: Color(0xFF2A322D),
-    inverseSurface: Color(0xFFEDEAE1),
-    onInverseSurface: darkSurface,
+    primary: HkBrandTokens.cyanElectric,
+    onPrimary: HkBrandTokens.ctaInk,
+    primaryContainer: HkBrandTokens.navySurface,
+    onPrimaryContainer: HkBrandTokens.cyanSoft,
+    secondary: HkBrandTokens.tealAccent,
+    onSecondary: HkBrandTokens.ctaInk,
+    secondaryContainer: HkBrandTokens.navyMid,
+    onSecondaryContainer: HkBrandTokens.textPrimary,
+    surface: HkBrandTokens.navyDeep,
+    onSurface: HkBrandTokens.textPrimary,
+    surfaceContainerHighest: HkBrandTokens.navyMid,
+    onSurfaceVariant: HkBrandTokens.textSecondary,
+    error: HkBrandTokens.pulseCoral,
+    onError: HkBrandTokens.ctaInk,
+    outline: Color(0xFF1E3A5F),
+    outlineVariant: Color(0xFF152A47),
+    inverseSurface: HkBrandTokens.textPrimary,
+    onInverseSurface: HkBrandTokens.navyAbyss,
   );
 }

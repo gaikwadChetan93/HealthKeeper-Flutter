@@ -3,13 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../app/theme/vital_module_colors.dart';
 import '../../../core/config/module_registry.dart';
 import '../../../core/models/domain_config.dart';
 import '../../../core/state/api_providers.dart';
 import '../../../core/state/lab_providers.dart';
 import '../../../core/widgets/colored_avatar.dart';
+import '../../../core/widgets/hk_card.dart';
+import '../../../core/widgets/hk_section_header.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../../vitals/widgets/vitals_dashboard.dart';
 
@@ -25,106 +29,150 @@ class HealthOverviewScreen extends ConsumerStatefulWidget {
 class _HealthOverviewScreenState extends ConsumerState<HealthOverviewScreen> {
   int _selectedTab = 0;
 
+  static const _groups = <({String title, List<String> keys})>[
+    (title: 'Visits & Appointments', keys: ['medical_visit', 'appointment']),
+    (
+      title: 'Medications & Prescriptions',
+      keys: ['medication', 'prescription']
+    ),
+    (
+      title: 'Medical History & Immunisation',
+      keys: ['medical_history', 'allergy', 'vaccine', 'surgery'],
+    ),
+    (title: 'Diagnostics & Imaging', keys: ['lab_result', 'radiology_result']),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final member = ref.watch(memberProvider(widget.memberId));
+    final members = ref.watch(membersProvider).valueOrNull ?? const [];
+    final colorIndex =
+        members.indexWhere((m) => m.id == widget.memberId).clamp(0, 99);
     final counts =
         ref.watch(summaryProvider(widget.memberId)).valueOrNull ?? const {};
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     final labReports =
         ref.watch(labReportsProvider(widget.memberId)).valueOrNull?.length;
-    final theme = Theme.of(context);
-
-    final quickHealthModules = ModuleRegistry.quickHealthModules;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Column(
         children: [
           StandardAppHeader(
             title: 'Health Overview',
             onBack: () => context.pop(),
+            actions: [
+              if (member != null)
+                IconButton(
+                  tooltip: 'Edit profile',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () =>
+                      context.push(Routes.editFamilyMember(member.id)),
+                ),
+            ],
           ),
-
-          // Member info
           if (member != null)
             Padding(
-              padding: const EdgeInsets.all(AppDimens.spacingL),
-              child: Row(
-                children: [
-                  ColoredAvatar(name: member.name, size: 44),
-                  const SizedBox(width: AppDimens.spacingM),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        member.name,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                4,
+                AppDimens.spacingL,
+                12,
+              ),
+              child: HkCard(
+                padding: const EdgeInsets.all(14),
+                showShadow: false,
+                child: Row(
+                  children: [
+                    ColoredAvatar(
+                      name: member.name,
+                      colorIndex: colorIndex,
+                      size: 48,
+                      active: member.isSelf,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            member.name,
+                            style:
+                                AppTypography.cardTitle.copyWith(fontSize: 16),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${member.isSelf ? 'Primary profile' : member.relationLabel} · ${member.age} yrs',
+                            style: AppTypography.caption,
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${member.isSelf ? 'You' : member.relationLabel} • ${member.age} yrs',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
-
-          // Segmented tabs
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppDimens.spacingL),
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(
                     value: 0,
-                    label: Text('Quick Health'),
-                    icon: Icon(Icons.grid_view, size: 18)),
-                ButtonSegment(
+                    label: Text('Medical Records'),
+                    icon: Icon(Icons.folder_copy_outlined, size: 18),
+                  ),
+                  ButtonSegment(
                     value: 1,
                     label: Text('Vitals'),
-                    icon: Icon(Icons.show_chart, size: 18)),
-              ],
-              selected: {_selectedTab},
-              onSelectionChanged: (v) => setState(() => _selectedTab = v.first),
-              showSelectedIcon: false,
+                    icon: Icon(Icons.monitor_heart_outlined, size: 18),
+                  ),
+                ],
+                selected: {_selectedTab},
+                onSelectionChanged: (v) =>
+                    setState(() => _selectedTab = v.first),
+                showSelectedIcon: false,
+              ),
             ),
           ),
-
-          const SizedBox(height: AppDimens.spacingM),
-
-          // Vitals: dashboard with latest values and trends. Records: module grid.
+          const SizedBox(height: AppDimens.spacingS),
           Expanded(
             child: _selectedTab == 1
                 ? VitalsDashboard(memberId: widget.memberId)
-                : GridView.builder(
-                    padding: const EdgeInsets.all(AppDimens.spacingL),
-                    // Card height follows the text size; with large text, two
-                    // columns so names like "Appointment" fit on one line.
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: textScale > 1.15 ? 2 : 3,
-                      mainAxisExtent: 86 + 46 * textScale,
-                      crossAxisSpacing: AppDimens.spacingM,
-                      mainAxisSpacing: AppDimens.spacingM,
-                    ),
-                    itemCount: quickHealthModules.length,
-                    itemBuilder: (_, i) {
-                      final module = quickHealthModules[i];
-                      final isLabs = module.domainKey == 'lab_result';
-                      return _ModuleCard(
-                        config: module,
-                        count:
-                            isLabs ? labReports : counts[module.domainKey] ?? 0,
-                        countLabel: isLabs ? 'report' : 'record',
-                        onTap: () => context.push(isLabs
-                            ? Routes.labs(widget.memberId)
-                            : Routes.healthList(
-                                module.domainKey, widget.memberId)),
-                      );
-                    },
+                : ListView(
+                    padding: const EdgeInsets.only(top: 6, bottom: 32),
+                    children: [
+                      for (final group in _groups) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppDimens.spacingL,
+                            8,
+                            AppDimens.spacingL,
+                            8,
+                          ),
+                          child: HkSectionHeader(title: group.title),
+                        ),
+                        for (final key in group.keys)
+                          if (ModuleRegistry.getModuleByKey(key) case final m?)
+                            _OverviewModuleTile(
+                              config: m,
+                              count: key == 'lab_result'
+                                  ? labReports
+                                  : counts[key] ?? 0,
+                              countLabel:
+                                  key == 'lab_result' ? 'report' : 'record',
+                              onTap: () => context.push(
+                                key == 'lab_result'
+                                    ? Routes.labs(widget.memberId)
+                                    : Routes.healthList(
+                                        m.domainKey,
+                                        widget.memberId,
+                                      ),
+                              ),
+                            ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
                   ),
           ),
         ],
@@ -133,86 +181,86 @@ class _HealthOverviewScreenState extends ConsumerState<HealthOverviewScreen> {
   }
 }
 
-class _ModuleCard extends StatefulWidget {
+class _OverviewModuleTile extends StatelessWidget {
   final DomainConfig config;
+  final int? count;
+  final String countLabel;
   final VoidCallback onTap;
 
-  /// Records saved in this module; null while it is loading.
-  final int? count;
-
-  /// What is being counted: "record", or "report" for lab results.
-  final String countLabel;
-
-  const _ModuleCard(
-      {required this.config,
-      required this.onTap,
-      this.count,
-      this.countLabel = 'record'});
-
-  @override
-  State<_ModuleCard> createState() => _ModuleCardState();
-}
-
-class _ModuleCardState extends State<_ModuleCard> {
-  double _scale = 1.0;
+  const _OverviewModuleTile({
+    required this.config,
+    required this.count,
+    required this.countLabel,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = VitalModuleColors.getColors(widget.config.domainKey);
+    final colors = VitalModuleColors.getColors(config.domainKey);
+    final label = count == null
+        ? ''
+        : count == 0
+            ? 'No ${countLabel}s'
+            : '$count $countLabel${count == 1 ? '' : 's'}';
 
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _scale = 0.95),
-      onTapUp: (_) => setState(() => _scale = 1.0),
-      onTapCancel: () => setState(() => _scale = 1.0),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _scale,
-        duration: const Duration(milliseconds: 150),
-        child: Card(
-          elevation: AppDimens.elevationS,
-          child: Padding(
-            padding: const EdgeInsets.all(AppDimens.spacingM),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: colors.backgroundColor,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusS),
-                  ),
-                  child: Icon(
-                    widget.config.icon,
-                    color: colors.iconTint,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(height: AppDimens.spacingS),
-                Text(
-                  widget.config.domainName,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  widget.count == null
-                      ? ''
-                      : widget.count == 0
-                          ? 'No ${widget.countLabel}s'
-                          : '${widget.count} ${widget.countLabel}${widget.count == 1 ? '' : 's'}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 10,
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.spacingL,
+        vertical: 4,
+      ),
+      child: HkCard(
+        radius: AppDimens.radiusTile,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: colors.backgroundColor,
+                borderRadius: BorderRadius.circular(AppDimens.radiusChip),
+              ),
+              child: Icon(config.icon, color: colors.iconTint, size: 21),
             ),
-          ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(config.domainName, style: AppTypography.cardTitle),
+                  Text(config.shortDescription, style: AppTypography.caption),
+                ],
+              ),
+            ),
+            if (label.isNotEmpty)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 108),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: (count ?? 0) > 0
+                        ? AppColors.primaryContainer
+                        : AppColors.surfaceMuted,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusPill),
+                  ),
+                  child: Text(
+                    label,
+                    style: AppTypography.captionSmall.copyWith(
+                      color: (count ?? 0) > 0
+                          ? AppColors.primaryDark
+                          : AppColors.textMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.textFaint),
+          ],
         ),
       ),
     );

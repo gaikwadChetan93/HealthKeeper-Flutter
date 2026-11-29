@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_typography.dart';
 
-/// Circular monogram avatar used for family members throughout the
-/// redesign: initials on a tint of the person's assigned hue, with an
-/// optional ring to mark the currently-active person.
+/// Circular monogram avatar used across the design system.
 class HkPersonAvatar extends StatelessWidget {
   final String initials;
   final Color hue;
@@ -27,15 +25,17 @@ class HkPersonAvatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.tint(hue, 0.16),
+        color: AppColors.tint(hue, 0.14),
         shape: BoxShape.circle,
+        border: Border.all(color: hue.withValues(alpha: 0.25)),
       ),
       child: Text(
         initials,
-        style: GoogleFonts.manrope(
-          fontWeight: FontWeight.w700,
-          fontSize: size * 0.32,
+        style: AppTypography.cardTitle.copyWith(
+          fontWeight: FontWeight.w800,
+          fontSize: size * 0.34,
           color: hue,
+          height: 1,
         ),
       ),
     );
@@ -43,20 +43,12 @@ class HkPersonAvatar extends StatelessWidget {
     if (!active) return avatar;
 
     return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: const BoxDecoration(
+      padding: const EdgeInsets.all(2.5),
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(color: Colors.white, blurRadius: 0, spreadRadius: 2),
-        ],
+        border: Border.all(color: AppColors.primary, width: 2),
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primary, width: 2),
-        ),
-        child: avatar,
-      ),
+      child: avatar,
     );
   }
 }

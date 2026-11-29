@@ -3,11 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
+import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
+import '../../../app/theme/app_shadows.dart';
+import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/models/doctor.dart';
 import '../../../core/state/doctor_providers.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/hk_confirm_dialog.dart';
+import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 
@@ -36,8 +41,9 @@ class _AddDoctorScreenState extends ConsumerState<AddDoctorScreen> {
   bool get isEdit => widget.doctorId != null;
 
   Future<void> _save() async {
-    if (_name.trim().isEmpty)
+    if (_name.trim().isEmpty) {
       return setState(() => _errors = {'name': 'Name is required'});
+    }
     final body = {
       'name': _name.trim(),
       'speciality': _speciality.trim().isEmpty ? null : _speciality.trim(),
@@ -65,40 +71,38 @@ class _AddDoctorScreenState extends ConsumerState<AddDoctorScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text('Remove ${_editing!.name}?'),
-        content: const Text(
-            'Records keep the doctor’s name, but won’t be linked to this doctor any more.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(c).colorScheme.error),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
+    final ok = await showHkConfirmDialog(
+      context,
+      icon: Icons.person_remove_outlined,
+      title: 'Remove ${_editing!.name}?',
+      message:
+          'Records keep the doctor’s name, but won’t be linked to this doctor any more.',
+      confirmLabel: 'Remove',
+      destructive: true,
     );
-    if (ok != true) return;
-    await ref.read(doctorsProvider.notifier).remove(_editing!);
+    if (!ok) return;
+    await ref.read(doctorsProvider.notifier).remove(_editing);
     if (mounted) context.go(Routes.doctors);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(children: [
-        StandardAppHeader(
+      backgroundColor: AppColors.background,
+      body: Column(
+        children: [
+          StandardAppHeader(
             title: isEdit ? 'Edit Doctor' : 'Add Doctor',
-            onBack: () => context.pop()),
-        Expanded(
-          child: ListView(
-              padding: const EdgeInsets.all(AppDimens.spacingL),
+            onBack: () => context.pop(),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.spacingL,
+                AppDimens.spacingS,
+                AppDimens.spacingL,
+                AppDimens.spacingXXL,
+              ),
               children: [
                 AppTextField(
                   label: 'Name',
@@ -112,61 +116,92 @@ class _AddDoctorScreenState extends ConsumerState<AddDoctorScreen> {
                   }),
                 ),
                 const SizedBox(height: AppDimens.spacingM),
-                Autocomplete<String>(
-                  initialValue: TextEditingValue(text: _speciality),
-                  optionsBuilder: (v) => Doctor.specialities.where((s) =>
-                      s.toLowerCase().contains(v.text.trim().toLowerCase())),
-                  onSelected: (s) => _speciality = s,
-                  fieldViewBuilder: (_, controller, focus, __) => TextField(
-                    controller: controller,
-                    focusNode: focus,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                        labelText: 'Speciality', hintText: 'e.g. Cardiologist'),
-                    onChanged: (v) => _speciality = v,
+                Container(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusTileS),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppShadows.subtle,
+                  ),
+                  child: Autocomplete<String>(
+                    initialValue: TextEditingValue(text: _speciality),
+                    optionsBuilder: (v) => Doctor.specialities.where(
+                      (s) =>
+                          s.toLowerCase().contains(v.text.trim().toLowerCase()),
+                    ),
+                    onSelected: (s) => _speciality = s,
+                    fieldViewBuilder: (_, controller, focus, __) => TextField(
+                      controller: controller,
+                      focusNode: focus,
+                      style: AppTypography.cardTitle.copyWith(fontSize: 15),
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        filled: false,
+                        labelText: 'SPECIALITY',
+                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        labelStyle: AppTypography.fieldLabel,
+                        floatingLabelStyle: AppTypography.fieldLabel,
+                        hintText: 'e.g. Cardiologist',
+                        hintStyle: AppTypography.cardTitle.copyWith(
+                          color: AppColors.textFaint,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        isDense: true,
+                        contentPadding:
+                            const EdgeInsets.only(top: 5, bottom: 2),
+                      ),
+                      onChanged: (v) => _speciality = v,
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppDimens.spacingM),
                 AppTextField(
                   label: 'Phone',
                   value: _phone,
+                  placeholder: 'e.g. +91 98765 43210',
                   keyboardType: TextInputType.phone,
                   errorText: _errors['phone'],
                   onChanged: (v) => _phone = v,
                 ),
                 const SizedBox(height: AppDimens.spacingM),
                 AppTextField(
-                    label: 'Clinic / Hospital',
-                    value: _clinic,
-                    onChanged: (v) => _clinic = v),
+                  label: 'Clinic / Hospital',
+                  value: _clinic,
+                  placeholder: 'e.g. City Heart Clinic',
+                  onChanged: (v) => _clinic = v,
+                ),
                 const SizedBox(height: AppDimens.spacingM),
                 AppTextField(
-                    label: 'Notes',
-                    value: _notes,
-                    multiline: true,
-                    onChanged: (v) => _notes = v),
-                const SizedBox(height: AppDimens.spacingXXL),
-                FilledButton(
+                  label: 'Notes',
+                  value: _notes,
+                  multiline: true,
+                  placeholder: 'Consultation hours, floor, or reminders',
+                  onChanged: (v) => _notes = v,
+                ),
+                const SizedBox(height: AppDimens.spacingXL),
+                HkPrimaryButton(
+                  label: isEdit ? 'Update Doctor' : 'Save Doctor',
+                  loading: _saving,
                   onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(isEdit ? 'Update' : 'Save'),
                 ),
                 if (_editing != null) ...[
-                  const SizedBox(height: AppDimens.spacingL),
-                  OutlinedButton(
+                  const SizedBox(height: AppDimens.spacingM),
+                  HkPrimaryButton(
+                    label: 'Remove Doctor',
+                    destructive: true,
+                    icon: Icons.delete_outline_rounded,
                     onPressed: _saving ? null : _delete,
-                    style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error),
-                    child: const Text('Remove Doctor'),
                   ),
                 ],
-              ]),
-        ),
-      ]),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

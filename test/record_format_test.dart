@@ -51,7 +51,11 @@ void main() {
 
   test('a stored record goes back into the form for editing', () {
     final form = RecordFormat.toForm(weight, {
-      'weight': {'value': 69.85, 'unit': 'kg', 'entered': {'value': 154, 'unit': 'lbs'}},
+      'weight': {
+        'value': 69.85,
+        'unit': 'kg',
+        'entered': {'value': 154, 'unit': 'lbs'}
+      },
       'measurementDate': '2026-11-20T08:00:00+00:00',
     });
     expect(form['weight'], '69.85');
@@ -59,10 +63,15 @@ void main() {
   });
 
   test('list titles and details read the payload', () {
-    final r = _record('blood_pressure', {'systolic': 120, 'diastolic': 80, 'armSide': 'LEFT'});
+    final r = _record('blood_pressure',
+        {'systolic': 120, 'diastolic': 80, 'armSide': 'LEFT'});
     expect(RecordFormat.title(bp, r), '120/80 mmHg');
     final w = _record('weight', {
-      'weight': {'value': 69.85, 'unit': 'kg', 'entered': {'value': 154, 'unit': 'lbs'}},
+      'weight': {
+        'value': 69.85,
+        'unit': 'kg',
+        'entered': {'value': 154, 'unit': 'lbs'}
+      },
     });
     expect(RecordFormat.title(weight, w), '69.85 kg (entered 154 lbs)');
   });
