@@ -9,6 +9,7 @@ import '../../../app/theme/app_typography.dart';
 import '../../../core/models/lab_upload.dart';
 import '../../../core/state/lab_upload_providers.dart';
 import '../../../core/widgets/hk_card.dart';
+import '../lab_format.dart';
 
 /// Reports uploaded but not yet saved: being read, ready to review, or stuck.
 class PendingUploads extends ConsumerWidget {
@@ -46,7 +47,7 @@ class _UploadCard extends StatelessWidget {
         ),
       'ready' => (
           const Icon(Icons.check_circle_rounded, color: AppColors.success),
-          'Complete · ${upload.resultCount} results ready to review',
+          'Complete · ${LabFormat.results(upload.resultCount)} ready to review',
           AppColors.success,
           AppColors.successBg,
         ),

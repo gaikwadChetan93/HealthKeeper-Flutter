@@ -75,7 +75,7 @@ class ReviewUploadScreen extends ConsumerWidget {
       icon: Icons.delete_outline_rounded,
       title: 'Discard this upload?',
       message:
-          'The PDF and what was read from it will be deleted. Nothing is saved.',
+          'The file and what was read from it will be deleted. Nothing is saved.',
       confirmLabel: 'Discard',
       destructive: true,
     );

@@ -13,6 +13,7 @@ import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../widgets/upload_password_form.dart';
+import '../lab_format.dart';
 
 /// Shows a report being read: processing, then complete (or what went wrong).
 class UploadStatusScreen extends ConsumerWidget {
@@ -132,7 +133,7 @@ class _Complete extends StatelessWidget {
             Text(
               ex.results.isEmpty
                   ? 'We couldn’t find test results we recognise in this report. You can add them manually.'
-                  : 'Found ${ex.results.length} results${review > 0 ? ', with $review marked to double-check' : ''}. '
+                  : 'Found ${LabFormat.results(ex.results.length)}${review > 0 ? ', with $review marked to double-check' : ''}. '
                       'Review the values against your report before saving.',
               textAlign: TextAlign.center,
               style: AppTypography.body,

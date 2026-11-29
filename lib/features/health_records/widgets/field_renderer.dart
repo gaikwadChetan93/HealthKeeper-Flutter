@@ -128,7 +128,7 @@ class FieldRenderer extends StatelessWidget {
         ),
       FileFieldDescriptor d => _AttachmentInfoRow(label: d.label),
       MeasurementFieldDescriptor d => AppTextField(
-          label: '${d.label} (${d.unitType.defaultUnit})',
+          label: d.label,
           value: value?.toString(),
           errorText: error,
           required: d.required,

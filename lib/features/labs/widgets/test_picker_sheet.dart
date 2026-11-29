@@ -5,6 +5,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/models/lab.dart';
 import '../../../core/state/lab_providers.dart';
+import 'custom_test_dialog.dart';
 import 'suggest_test_dialog.dart';
 
 /// Search the test list by name or by what labs print (e.g. "SGPT", "FBS").
@@ -102,17 +103,55 @@ class _TestPickerState extends ConsumerState<_TestPicker> {
                 }
               }
               rows.add(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(
+                    'CAN’T FIND YOUR TEST?',
+                    style: AppTypography.eyebrow.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              );
+              rows.add(
+                ListTile(
+                  leading: const Icon(
+                    Icons.edit_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: Text(
+                    _query.trim().length < 2
+                        ? 'Add it under your own name'
+                        : 'Add “${_query.trim()}” as your own test',
+                    style: AppTypography.cardTitle,
+                  ),
+                  subtitle: Text(
+                    'Saved as you type it, with any unit',
+                    style: AppTypography.caption,
+                  ),
+                  onTap: () async {
+                    final test = await showCustomTestDialog(
+                      context,
+                      initialName: _query,
+                    );
+                    if (test != null && context.mounted) {
+                      Navigator.pop(context, test);
+                    }
+                  },
+                ),
+              );
+              rows.add(
                 ListTile(
                   leading: const Icon(
                     Icons.add_comment_outlined,
                     color: AppColors.primary,
                   ),
                   title: Text(
-                    'Can’t find your test?',
+                    'Suggest it to us',
                     style: AppTypography.cardTitle,
                   ),
                   subtitle: Text(
-                    'Suggest it and we’ll add it to the catalog',
+                    'We review suggestions and add them to the list',
                     style: AppTypography.caption,
                   ),
                   onTap: () =>

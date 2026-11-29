@@ -11,12 +11,14 @@ import 'package:health_keeper/core/models/doctor.dart';
 import 'package:health_keeper/core/models/health_zone_definitions.dart';
 import 'package:health_keeper/core/models/lab.dart';
 import 'package:health_keeper/core/models/member.dart';
+import 'package:health_keeper/core/models/privacy_notice.dart';
 import 'package:health_keeper/core/models/record_item.dart';
 import 'package:health_keeper/core/models/vital_series.dart';
 import 'package:health_keeper/core/state/api_providers.dart';
 import 'package:health_keeper/core/state/doctor_providers.dart';
 import 'package:health_keeper/core/state/lab_providers.dart';
 import 'package:health_keeper/core/state/lab_upload_providers.dart';
+import 'package:health_keeper/core/state/privacy_providers.dart';
 import 'package:health_keeper/core/state/vitals_providers.dart';
 import 'package:health_keeper/core/widgets/bottom_nav_shell.dart';
 import 'package:health_keeper/features/auth/screens/consent_screen.dart';
@@ -112,6 +114,27 @@ final _sampleDoctors = [
   ),
 ];
 
+const _sampleNotice = PrivacyNotice(
+  policyVersion: '2026-11',
+  controller: 'Health Keeper',
+  contactEmail: 'privacy@healthkeeper.example',
+  dataLocation: 'India',
+  summary: 'Health Keeper stores your family records encrypted.',
+  items: [
+    (data: 'Health records', purpose: 'Shown across your signed-in devices.'),
+  ],
+  sharing: 'Your records are never sold.',
+  rights: ['Export or delete your records at any time.'],
+  withdraw: 'Withdrawing consent deletes your account and records.',
+  complain: 'Contact support with any privacy concern.',
+  notMedicalAdvice: 'Health Keeper does not provide medical advice.',
+  links: {
+    'privacy': 'https://example.com/privacy',
+    'terms': 'https://example.com/terms',
+    'health-data': 'https://example.com/health-data',
+  },
+);
+
 List<Override> _baseOverrides() => [
       authProvider.overrideWith(
         (_) => _StubAuthController(
@@ -132,6 +155,10 @@ List<Override> _baseOverrides() => [
       labUploadsProvider('m1').overrideWith((_) async => const []),
       labUploadsProvider('m2').overrideWith((_) async => const []),
       doctorsProvider.overrideWith(() => _FakeDoctorsNotifier()),
+      privacyNoticeProvider.overrideWith((_) async => _sampleNotice),
+      consentsProvider.overrideWith(
+        (_) async => const {ConsentPurpose.analytics: false},
+      ),
     ];
 
 class _FakeMembersNotifier extends MembersNotifier {

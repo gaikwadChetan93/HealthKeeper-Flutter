@@ -1,67 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/route_constants.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../core/state/privacy_providers.dart';
 import '../../../core/widgets/hk_card.dart';
-import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../../settings/widgets/settings_item.dart';
 
-class PrivacyAndDataScreen extends StatelessWidget {
+class PrivacyAndDataScreen extends ConsumerWidget {
   const PrivacyAndDataScreen({super.key});
 
-  void _showPolicySheet(
-    BuildContext context, {
-    required String title,
-    required List<String> points,
-  }) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: AppTypography.detailTitle),
-              const SizedBox(height: 12),
-              for (final p in points) ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Icon(
-                        Icons.circle,
-                        size: 6,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(p, style: AppTypography.body)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              const SizedBox(height: 14),
-              HkPrimaryButton(
-                label: 'Close',
-                onPressed: () => Navigator.pop(c),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  /// Opens a policy once the notice (which holds the links) has loaded.
+  void _open(BuildContext context, WidgetRef ref, String key) {
+    final notice = ref.read(privacyNoticeProvider).valueOrNull;
+    if (notice != null) openPolicy(context, notice, key);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(privacyNoticeProvider); // loads the policy links
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -121,6 +82,13 @@ class PrivacyAndDataScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       SettingsItem(
+                        icon: Icons.tune_outlined,
+                        title: 'Your Choices',
+                        subtitle: 'What you’ve agreed to, and the privacy notice',
+                        onTap: () => context.push(Routes.privacyChoices),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsItem(
                         icon: Icons.download_outlined,
                         title: 'Export My Data',
                         subtitle:
@@ -140,36 +108,25 @@ class PrivacyAndDataScreen extends StatelessWidget {
                       SettingsItem(
                         icon: Icons.policy_outlined,
                         iconColor: AppColors.blueAccent,
-                        title: 'Privacy Summary',
-                        subtitle:
-                            'How we protect, process, and never sell your data',
-                        onTap: () => _showPolicySheet(
-                          context,
-                          title: 'Privacy Summary',
-                          points: const [
-                            'Health records, vitals, and lab reports are encrypted in transit and at rest on Health Keeper servers.',
-                            'We never sell your personal or family health information or use it for advertising.',
-                            'PDF passwords used to unlock protected lab reports are used once and never stored.',
-                            'You can delete individual family members or your entire account at any time.',
-                          ],
-                        ),
+                        title: 'Privacy Policy',
+                        subtitle: 'Read our privacy policy',
+                        onTap: () => _open(context, ref, 'privacy'),
                       ),
                       const Divider(height: 1, indent: 68),
                       SettingsItem(
                         icon: Icons.description_outlined,
                         iconColor: AppColors.textMuted3,
-                        title: 'Terms & Consent Overview',
-                        subtitle:
-                            'Review your account and family data commitments',
-                        onTap: () => _showPolicySheet(
-                          context,
-                          title: 'Terms & Consent Overview',
-                          points: const [
-                            'Health Keeper helps organise records and track vitals, and does not provide medical diagnosis or advice.',
-                            'Family member profiles you add must be 18 or older with their consent to store their records.',
-                            'Deleting your account signs out all devices immediately and purges server data after 30 days.',
-                          ],
-                        ),
+                        title: 'Terms & Conditions',
+                        subtitle: 'Read our terms of service',
+                        onTap: () => _open(context, ref, 'terms'),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsItem(
+                        icon: Icons.health_and_safety_outlined,
+                        iconColor: AppColors.primary,
+                        title: 'Health Data Policy',
+                        subtitle: 'How we handle consumer health data (US)',
+                        onTap: () => _open(context, ref, 'health-data'),
                       ),
                     ],
                   ),

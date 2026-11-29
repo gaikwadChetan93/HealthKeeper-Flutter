@@ -42,17 +42,17 @@ class HkCard extends StatelessWidget {
             ? (large ? AppShadows.cardLarge : AppShadows.card)
             : null,
       ),
-      child: onTap == null
-          ? Padding(padding: padding, child: child)
-          : Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(radius),
-              child: InkWell(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(radius),
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(radius),
                 child: Padding(padding: padding, child: child),
               ),
-            ),
+      ),
     );
     return content;
   }

@@ -19,6 +19,7 @@ import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/hk_primary_button.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/standard_app_header.dart';
+import '../widgets/attestation_choice.dart';
 import '../widgets/member_dialogs.dart';
 
 /// Adds or edits a family member. With [creatingSelf] it is the one-time
@@ -44,7 +45,9 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
   DateTime? _dob;
   String? _sex;
   String? _relation;
-  bool _attested = false;
+
+  /// The permission confirmed for someone else: agreed | carer | legal_representative.
+  String? _attestation;
   bool _saving = false;
   Map<String, String> _errors = {};
   Member? _editing;
@@ -85,7 +88,8 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
       if (_name.trim().isEmpty) 'name': 'Name is required',
       if (_dob == null) 'date_of_birth': 'Date of birth is required',
       if (_relation == null) 'relation': 'Relation is required',
-      if (!isEdit && !_isSelf && !_attested) 'attested': 'Please confirm',
+      if (!isEdit && !_isSelf && _attestation == null)
+        'attestation': 'Choose one',
     };
     setState(() => _errors = errors);
     if (errors.isNotEmpty) return;
@@ -103,7 +107,7 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
         await members.edit(_editing!, body);
       } else {
         await members.create(
-          {...body, 'attested': !_isSelf && _attested},
+          {...body, if (!_isSelf) 'attestation': _attestation},
           idempotencyKey: _idempotencyKey,
         );
       }
@@ -282,50 +286,20 @@ class _AddFamilyMemberScreenState extends ConsumerState<AddFamilyMemberScreen> {
         if (!isEdit && !_isSelf) ...[
           const SizedBox(height: AppDimens.spacingL),
           HkCard(
-            color: _attested ? AppColors.primarySoft : AppColors.surface,
-            borderColor: _errors['attested'] != null
+            color: _attestation != null
+                ? AppColors.primarySoft
+                : AppColors.surface,
+            borderColor: _errors['attestation'] != null
                 ? AppColors.error
-                : (_attested ? AppColors.primary : AppColors.border),
+                : (_attestation != null
+                    ? AppColors.primary
+                    : AppColors.border),
             showShadow: false,
-            onTap: () => _update('attested', () => _attested = !_attested),
             padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Checkbox(
-                      value: _attested,
-                      activeColor: AppColors.primary,
-                      onChanged: (v) =>
-                          _update('attested', () => _attested = v ?? false),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Text(
-                          'They are 18 or older and agreed to me keeping their health records.',
-                          style: AppTypography.bodySecondary.copyWith(
-                            color: AppColors.ink,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (_errors['attested'] != null)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 12, top: 4),
-                    child: Text(
-                      _errors['attested']!,
-                      style: AppTypography.captionSmall.copyWith(
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ),
-              ],
+            child: AttestationChoice(
+              value: _attestation,
+              errorText: _errors['attestation'],
+              onChanged: (v) => _update('attestation', () => _attestation = v),
             ),
           ),
         ],

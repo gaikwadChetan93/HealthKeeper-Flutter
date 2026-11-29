@@ -11,7 +11,7 @@ import '../../../core/state/lab_upload_providers.dart';
 import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/load_error_view.dart';
 
-/// "Upload a PDF report" or "Type in results".
+/// "Upload a report" (a PDF or a photo) or "Type in results".
 Future<void> showAddLabChoice(
   BuildContext context,
   WidgetRef ref,
@@ -60,12 +60,12 @@ Future<void> showAddLabChoice(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Upload a PDF report',
+                          'Upload a report',
                           style: AppTypography.cardTitle,
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'We extract the values for you to verify before saving',
+                          'A PDF or a photo. We extract the values for you to verify before saving',
                           style: AppTypography.caption,
                         ),
                       ],
@@ -131,7 +131,7 @@ Future<void> showAddLabChoice(
   );
 }
 
-/// Picks a PDF, sends it, and opens the status screen while the server reads it.
+/// Picks a PDF or an image (a photo or scan of the report), sends it, and opens the status screen while the server reads it.
 Future<void> uploadLabReport(
   BuildContext context,
   WidgetRef ref,
@@ -139,7 +139,7 @@ Future<void> uploadLabReport(
 ) async {
   final file = await FilePicker.pickFile(
     type: FileType.custom,
-    allowedExtensions: const ['pdf'],
+    allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
   );
   if (file == null || !context.mounted) return;
   final bytes = await file.readAsBytes();

@@ -15,6 +15,9 @@ class AppTextField extends StatefulWidget {
   final bool multiline;
   final TextInputType? keyboardType;
   final Widget? suffixIcon;
+
+  /// Shown after the typed value, e.g. a unit ("mmHg").
+  final String? suffixText;
   final bool readOnly;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
@@ -29,6 +32,7 @@ class AppTextField extends StatefulWidget {
     this.multiline = false,
     this.keyboardType,
     this.suffixIcon,
+    this.suffixText,
     this.readOnly = false,
     this.onTap,
     this.onChanged,
@@ -94,6 +98,8 @@ class _AppTextFieldState extends State<AppTextField> {
                   fontWeight: FontWeight.w400,
                 ),
                 suffixIcon: widget.suffixIcon,
+                suffixText: widget.suffixText,
+                alignLabelWithHint: widget.multiline,
                 suffixIconConstraints: const BoxConstraints(
                   minWidth: 28,
                   minHeight: 28,

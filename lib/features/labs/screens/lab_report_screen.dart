@@ -92,7 +92,7 @@ class LabReportScreen extends ConsumerWidget {
                 runSpacing: 6,
                 children: [
                   _MetaPill(
-                    label: '${r.resultCount} results',
+                    label: LabFormat.results(r.resultCount),
                     color: AppColors.primaryDark,
                     bg: AppColors.primaryContainer,
                   ),
@@ -163,7 +163,9 @@ class LabReportScreen extends ConsumerWidget {
       context,
       icon: Icons.delete_outline_rounded,
       title: 'Delete this report?',
-      message: 'All ${r.resultCount} results in this report will be deleted.',
+      message: r.resultCount == 1
+          ? 'The result in this report will be deleted.'
+          : 'All ${r.resultCount} results in this report will be deleted.',
       confirmLabel: 'Delete',
       destructive: true,
     );
