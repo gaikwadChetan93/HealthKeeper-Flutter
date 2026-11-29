@@ -163,6 +163,7 @@ class HomeDashboardScreen extends ConsumerWidget {
   }) async {
     await showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (c) => DraggableScrollableSheet(
@@ -634,6 +635,10 @@ class _CompactVitalTile extends StatelessWidget {
     final decimals = config?.decimalPlaces ?? 1;
     final latest = summary.latestValues[primary.key];
     final zones = config?.healthZones;
+    // Blood pressure: the diastolic counts too (the reading takes the higher category).
+    final second = summary.metrics.length > 1 ? summary.metrics[1] : null;
+    final secondLatest =
+        second == null ? null : summary.latestValues[second.key];
 
     return HkCard(
       radius: AppDimens.radiusTile,
@@ -694,7 +699,13 @@ class _CompactVitalTile extends StatelessWidget {
               ),
               if (zones != null && latest != null) ...[
                 const SizedBox(height: 4),
-                HealthZoneBadge(zones: zones, value: latest, compact: true),
+                HealthZoneBadge(
+                  zones: zones,
+                  value: latest,
+                  compact: true,
+                  secondaryZones: config?.secondaryHealthZones,
+                  secondaryValue: secondLatest,
+                ),
               ],
             ],
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/security/lock_screen.dart';
 import '../core/state/theme_provider.dart';
 import '../features/auth/theme/hk_brand_tokens.dart';
 import 'route_constants.dart';
@@ -51,7 +52,7 @@ class HealthKeeperApp extends ConsumerWidget {
             value: overlayStyle,
             child: ColoredBox(
               color: stripColor,
-              child: SafeArea(top: false, child: child!),
+              child: SafeArea(top: false, child: AppLockGate(child: child!)),
             ),
           );
         },

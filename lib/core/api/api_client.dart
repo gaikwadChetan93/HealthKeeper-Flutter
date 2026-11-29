@@ -35,6 +35,11 @@ class ApiClient {
         if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey
       });
 
+  /// A file from the API (e.g. a data export), as raw bytes.
+  Future<List<int>> getBytes(String path) async =>
+      await _request('GET', path, raw: true, timeout: ApiConfig.uploadTimeout)
+          as List<int>;
+
   Future<dynamic> put(String path, {Object? body}) =>
       _request('PUT', path, body: body);
 
@@ -94,6 +99,7 @@ class ApiClient {
     bool retried = false,
     UploadPart? file,
     Duration? timeout,
+    bool raw = false,
   }) async {
     if (auth && tokens.accessToken == null && !await refreshSession()) {
       _sessionEnded();
@@ -152,7 +158,8 @@ class ApiClient {
               auth: auth,
               retried: true,
               file: file,
-              timeout: timeout);
+              timeout: timeout,
+              raw: raw);
         }
       }
       _sessionEnded();
@@ -162,6 +169,7 @@ class ApiClient {
       if (error.isUnauthenticated && auth) _sessionEnded(error);
       throw error;
     }
+    if (raw) return response.bodyBytes;
     if (response.statusCode == 204 || response.body.isEmpty) return null;
     return jsonDecode(utf8.decode(response.bodyBytes));
   }

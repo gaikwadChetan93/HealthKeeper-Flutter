@@ -16,16 +16,22 @@ class ReviewNotices extends StatelessWidget {
   final String? memberName;
   final String fileName;
 
+  /// How many results the review list marks to check; given by the list itself so
+  /// the two numbers always agree. Falls back to what the server marked.
+  final int? toCheck;
+
   const ReviewNotices({
     super.key,
     required this.extracted,
     required this.memberName,
     required this.fileName,
+    this.toCheck,
   });
 
   @override
   Widget build(BuildContext context) {
-    final review = extracted.results.where((r) => r.needsReview).length;
+    final review =
+        toCheck ?? extracted.results.where((r) => r.needsReview).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

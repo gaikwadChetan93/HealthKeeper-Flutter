@@ -15,6 +15,7 @@ import 'result_entry_card.dart';
 Future<void> showEditResultSheet(BuildContext context, LabResultItem r) {
   return showModalBottomSheet<void>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     builder: (_) => _EditResult(result: r),
   );
@@ -29,8 +30,11 @@ class _EditResult extends ConsumerStatefulWidget {
 }
 
 class _EditResultState extends ConsumerState<_EditResult> {
-  late final _value =
-      TextEditingController(text: LabFormat.number(widget.result.value, 4));
+  // Shown as on the result card (92, not 92.04 converted from mmol/L). Saving
+  // without changing it keeps the exact stored value.
+  late final _shownValue =
+      LabFormat.number(widget.result.value, widget.result.decimals);
+  late final _value = TextEditingController(text: _shownValue);
   late final _low = TextEditingController(
     text: widget.result.refLow == null
         ? ''
@@ -96,7 +100,7 @@ class _EditResultState extends ConsumerState<_EditResult> {
                     controller: _low,
                     keyboardType: number,
                     decoration: const InputDecoration(
-                      labelText: 'Report range from',
+                      labelText: 'Range from',
                     ),
                   ),
                 ),
@@ -105,7 +109,7 @@ class _EditResultState extends ConsumerState<_EditResult> {
                   child: TextField(
                     controller: _high,
                     keyboardType: number,
-                    decoration: const InputDecoration(labelText: 'to'),
+                    decoration: const InputDecoration(labelText: 'Range to'),
                   ),
                 ),
               ],
@@ -125,7 +129,9 @@ class _EditResultState extends ConsumerState<_EditResult> {
               onPressed: _busy
                   ? null
                   : () {
-                      final v = ResultEntry.parse(_value.text);
+                      final v = _value.text.trim() == _shownValue
+                          ? r.value
+                          : ResultEntry.parse(_value.text);
                       if (v == null) {
                         return setState(() => _error = 'Enter a valid number');
                       }

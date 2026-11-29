@@ -78,10 +78,14 @@ class _HkPrimaryButtonState extends State<HkPrimaryButton> {
           Icon(widget.icon, size: 19, color: fg),
           const SizedBox(width: 8),
         ],
+        // Long labels wrap onto a second line at large text sizes rather than
+        // being cut off ("Share Link Comin…").
         Flexible(
           child: Text(
             widget.label,
             style: AppTypography.button.copyWith(color: fg),
+            textAlign: TextAlign.center,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
         ),

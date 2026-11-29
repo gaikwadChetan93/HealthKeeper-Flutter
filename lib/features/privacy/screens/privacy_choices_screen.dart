@@ -33,6 +33,7 @@ class PrivacyChoicesScreen extends ConsumerWidget {
     final go = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: const Text('Withdraw consent?'),
         content: Text(notice.withdraw),
         actions: [

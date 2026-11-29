@@ -82,7 +82,17 @@ class _AddDoctorScreenState extends ConsumerState<AddDoctorScreen> {
     );
     if (!ok) return;
     await ref.read(doctorsProvider.notifier).remove(_editing);
-    if (mounted) context.go(Routes.doctors);
+    if (!mounted) return;
+    // Back to the doctors list the person came from (edit -> profile -> list), so
+    // it keeps its back button; open it fresh only if it isn't in the history.
+    final router = GoRouter.of(context);
+    while (router.canPop() &&
+        router.routerDelegate.currentConfiguration.uri.path != Routes.doctors) {
+      router.pop();
+    }
+    if (router.routerDelegate.currentConfiguration.uri.path != Routes.doctors) {
+      router.push(Routes.doctors);
+    }
   }
 
   @override

@@ -270,6 +270,8 @@ class _ReportCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 13),
+            // The flagged count sits under the date, so the date stays on one line at
+            // large text sizes.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,36 +282,43 @@ class _ReportCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(meta, style: AppTypography.caption),
-                ],
-              ),
-            ),
-            if (report.flaggedCount > 0)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.errorBg,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusPill),
-                  border: Border.all(color: AppColors.errorBorder),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.warning_amber_rounded,
-                      size: 12,
-                      color: AppColors.error,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${report.flaggedCount} flagged',
-                      style: AppTypography.captionSmall.copyWith(
-                        color: AppColors.error,
-                        fontWeight: FontWeight.w700,
+                  if (report.flaggedCount > 0) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.errorBg,
+                        borderRadius:
+                            BorderRadius.circular(AppDimens.radiusPill),
+                        border: Border.all(color: AppColors.errorBorder),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.warning_amber_rounded,
+                            size: 12,
+                            color: AppColors.error,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${report.flaggedCount} flagged',
+                              style: AppTypography.captionSmall.copyWith(
+                                color: AppColors.error,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
+            ),
             const SizedBox(width: 4),
             const Icon(Icons.chevron_right_rounded, color: AppColors.textFaint),
           ],

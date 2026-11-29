@@ -15,6 +15,7 @@ Future<LabTestDef?> showTestPicker(
 }) {
   return showModalBottomSheet<LabTestDef>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => FractionallySizedBox(

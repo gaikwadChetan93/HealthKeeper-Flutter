@@ -12,6 +12,9 @@ class SettingsItem extends StatelessWidget {
   final Color? iconBg;
   final VoidCallback? onTap;
 
+  /// Shown instead of the chevron (e.g. a switch).
+  final Widget? trailing;
+
   const SettingsItem({
     super.key,
     required this.icon,
@@ -20,6 +23,7 @@ class SettingsItem extends StatelessWidget {
     this.iconColor,
     this.iconBg,
     this.onTap,
+    this.trailing,
   });
 
   @override
@@ -56,11 +60,12 @@ class SettingsItem extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.textFaint,
-            ),
+            trailing ??
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: AppColors.textFaint,
+                ),
           ],
         ),
       ),

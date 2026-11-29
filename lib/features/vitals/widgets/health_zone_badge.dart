@@ -12,11 +12,18 @@ class HealthZoneBadge extends StatelessWidget {
   final double value;
   final bool compact;
 
+  /// A second reading judged together with the first (blood pressure's diastolic):
+  /// the badge shows whichever of the two is further out of range.
+  final VitalHealthZones? secondaryZones;
+  final double? secondaryValue;
+
   const HealthZoneBadge({
     super.key,
     required this.zones,
     required this.value,
     this.compact = false,
+    this.secondaryZones,
+    this.secondaryValue,
   });
 
   IconData _iconFor(HealthZoneStatus status) => switch (status) {
@@ -40,10 +47,18 @@ class HealthZoneBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final zone = zones.getZoneForValue(value);
+    var zone = zones.getZoneForValue(value);
+    var from = zones;
+    if (secondaryZones != null && secondaryValue != null) {
+      final second = secondaryZones!.getZoneForValue(secondaryValue!);
+      if (second.status.severity > zone.status.severity) {
+        zone = second;
+        from = secondaryZones!;
+      }
+    }
 
     return Semantics(
-      label: '${zones.vitalName}: ${zone.label}',
+      label: '${from.vitalName}: ${zone.label}',
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 8 : 11,

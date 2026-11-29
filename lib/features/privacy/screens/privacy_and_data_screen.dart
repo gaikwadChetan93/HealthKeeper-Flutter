@@ -10,6 +10,7 @@ import '../../../core/state/privacy_providers.dart';
 import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/standard_app_header.dart';
 import '../../settings/widgets/settings_item.dart';
+import '../widgets/app_lock_tile.dart';
 
 class PrivacyAndDataScreen extends ConsumerWidget {
   const PrivacyAndDataScreen({super.key});
@@ -84,15 +85,33 @@ class PrivacyAndDataScreen extends ConsumerWidget {
                       SettingsItem(
                         icon: Icons.tune_outlined,
                         title: 'Your Choices',
-                        subtitle: 'What you’ve agreed to, and the privacy notice',
+                        subtitle:
+                            'What you’ve agreed to, and the privacy notice',
                         onTap: () => context.push(Routes.privacyChoices),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      const AppLockTile(),
+                      const Divider(height: 1, indent: 68),
+                      SettingsItem(
+                        icon: Icons.support_agent_outlined,
+                        iconColor: AppColors.blueAccent,
+                        title: 'Contact Us About Privacy',
+                        subtitle: 'Questions, corrections and complaints',
+                        onTap: () => context.push(Routes.privacyContact),
+                      ),
+                      const Divider(height: 1, indent: 68),
+                      SettingsItem(
+                        icon: Icons.person_pin_outlined,
+                        title: 'Nominee',
+                        subtitle: 'Someone to act for you if you can’t',
+                        onTap: () => context.push(Routes.nominee),
                       ),
                       const Divider(height: 1, indent: 68),
                       SettingsItem(
                         icon: Icons.download_outlined,
                         title: 'Export My Data',
                         subtitle:
-                            'Review what is included in a portable export',
+                            'Download a copy of everything, to keep or move',
                         onTap: () => context.push(Routes.dataExport),
                       ),
                       const Divider(height: 1, indent: 68),
@@ -101,7 +120,7 @@ class PrivacyAndDataScreen extends ConsumerWidget {
                         iconColor: AppColors.error,
                         title: 'Delete Account',
                         subtitle:
-                            'Permanently remove your account after a 30-day grace period',
+                            'Remove your account, with 30 days to change your mind or right away',
                         onTap: () => context.push(Routes.deleteAccount),
                       ),
                       const Divider(height: 1, indent: 68),

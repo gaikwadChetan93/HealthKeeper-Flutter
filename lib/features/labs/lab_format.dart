@@ -55,7 +55,10 @@ class LabFormat {
   /// Same rules as the server: "µIU/mL" == "uIU/ml", "mcg" == "ug", "x10³/µL" == "10^3/ul".
   static String normUnit(String u) {
     var s = u.trim().toLowerCase();
+    // Same rules as the server's normalize_unit (labs/__init__.py), so a unit the
+    // server accepted isn't marked "check the unit" here.
     for (final (a, b) in const [
+      ('micro', 'u'),
       ('µ', 'u'),
       ('μ', 'u'),
       ('mcg', 'ug'),
@@ -63,6 +66,7 @@ class LabFormat {
       ('³', '^3'),
       ('⁶', '^6'),
       ('⁹', '^9'),
+      ('¹²', '^12'),
       ('cu mm', 'cumm'),
       ('cu.mm', 'cumm'),
       ('mm3', 'cumm'),

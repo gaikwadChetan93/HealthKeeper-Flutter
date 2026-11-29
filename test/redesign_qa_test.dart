@@ -16,6 +16,7 @@ import 'package:health_keeper/core/models/record_item.dart';
 import 'package:health_keeper/core/models/vital_series.dart';
 import 'package:health_keeper/core/state/api_providers.dart';
 import 'package:health_keeper/core/state/doctor_providers.dart';
+import 'package:health_keeper/core/state/export_providers.dart';
 import 'package:health_keeper/core/state/lab_providers.dart';
 import 'package:health_keeper/core/state/lab_upload_providers.dart';
 import 'package:health_keeper/core/state/privacy_providers.dart';
@@ -33,7 +34,9 @@ import 'package:health_keeper/features/invite/screens/invite_friends_screen.dart
 import 'package:health_keeper/features/labs/widgets/lab_flag_chip.dart';
 import 'package:health_keeper/features/privacy/screens/data_export_screen.dart';
 import 'package:health_keeper/features/privacy/screens/delete_account_screen.dart';
+import 'package:health_keeper/features/privacy/screens/nominee_screen.dart';
 import 'package:health_keeper/features/privacy/screens/privacy_and_data_screen.dart';
+import 'package:health_keeper/features/privacy/screens/privacy_contact_screen.dart';
 import 'package:health_keeper/features/settings/screens/settings_screen.dart';
 import 'package:health_keeper/features/subscription/screens/manage_subscription_screen.dart';
 import 'package:health_keeper/features/subscription/screens/paywall_screen.dart';
@@ -159,6 +162,9 @@ List<Override> _baseOverrides() => [
       consentsProvider.overrideWith(
         (_) async => const {ConsentPurpose.analytics: false},
       ),
+      latestExportProvider.overrideWith((_) async => null),
+      privacyRequestsProvider.overrideWith((_) async => const []),
+      nomineeProvider.overrideWith((_) async => null),
     ];
 
 class _FakeMembersNotifier extends MembersNotifier {
@@ -216,6 +222,8 @@ void main() {
       ('small scaled 1.35x', const Size(360, 640), 1.35),
       ('standard 412x915', const Size(412, 915), 1.0),
       ('large 600x960', const Size(600, 960), 1.2),
+      // Android's largest font size.
+      ('largest text 2.0x', const Size(360, 800), 2.0),
     ];
 
     final screens = <(String, Widget Function())>[
@@ -246,6 +254,8 @@ void main() {
       ),
       ('PrivacyAndDataScreen', () => const PrivacyAndDataScreen()),
       ('DataExportScreen', () => const DataExportScreen()),
+      ('PrivacyContactScreen', () => const PrivacyContactScreen()),
+      ('NomineeScreen', () => const NomineeScreen()),
       ('DeleteAccountScreen', () => const DeleteAccountScreen()),
       ('ManageSubscriptionScreen', () => const ManageSubscriptionScreen()),
       ('PaywallScreen', () => const PaywallScreen()),

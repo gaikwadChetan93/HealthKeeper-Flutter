@@ -100,13 +100,16 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   /// Deletes the account. The server signs out every device at once and
-  /// removes everything for good after the grace period. Returns that date.
-  Future<DateTime> deleteAccount() async {
-    final data = await _api.delete('/v1/me', body: {'confirm': 'DELETE'})
+  /// removes everything for good after the grace period, or at once when
+  /// [immediately]. Returns when it will be removed (null: already removed).
+  Future<DateTime?> deleteAccount({bool immediately = false}) async {
+    final data = await _api.delete('/v1/me',
+            body: {'confirm': 'DELETE', 'immediately': immediately})
         as Map<String, dynamic>;
     await _api.tokens.clear();
     state = const AuthState(AuthStatus.signedOut);
-    return DateTime.parse(data['purge_after'] as String).toLocal();
+    final after = data['purge_after'] as String?;
+    return after == null ? null : DateTime.parse(after).toLocal();
   }
 
   Future<void> signOut() async {
