@@ -85,7 +85,7 @@ class _Complete extends StatelessWidget {
     final review = ex.results.where((r) => r.needsReview).length;
     return Center(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.check_circle, size: 64, color: AppColors.zoneNormal),
+        const Icon(Icons.check_circle, size: 64, color: AppColors.zoneNormal),
         const SizedBox(height: 16),
         Text('Complete',
             style: theme.textTheme.headlineSmall

@@ -36,7 +36,7 @@ class EmptyStateWidget extends StatelessWidget {
               width: 80,
               height: 80,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.primaryContainer,
                 shape: BoxShape.circle,
               ),

@@ -141,7 +141,7 @@ class _FilePlaceholder extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppDimens.radiusChip),
       child: Row(
         children: [
-          Icon(Icons.attach_file, size: 18, color: AppColors.primary),
+          const Icon(Icons.attach_file, size: 18, color: AppColors.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

@@ -55,7 +55,7 @@ class HkChip extends StatelessWidget {
 
     final bordered = dashed
         ? CustomPaint(
-            painter: _DashedBorderPainter(
+            painter: const _DashedBorderPainter(
               radius: AppDimens.radiusPill,
               color: AppColors.borderDashed,
             ),

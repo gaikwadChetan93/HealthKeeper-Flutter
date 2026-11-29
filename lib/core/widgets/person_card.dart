@@ -68,7 +68,7 @@ class PersonCard extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onEdit,
-                      child: SizedBox(
+                      child: const SizedBox(
                         width: 32,
                         height: 32,
                         child: Icon(Icons.edit_outlined, size: 16, color: AppColors.textMuted5),

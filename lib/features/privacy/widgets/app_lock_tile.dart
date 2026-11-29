@@ -42,7 +42,7 @@ class AppLockTile extends ConsumerWidget {
               color: AppColors.primaryContainer,
               borderRadius: BorderRadius.circular(AppDimens.radiusChip),
             ),
-            child: Icon(Icons.lock_outline,
+            child: const Icon(Icons.lock_outline,
                 color: AppColors.primary, size: 20),
           ),
           const SizedBox(width: 14),

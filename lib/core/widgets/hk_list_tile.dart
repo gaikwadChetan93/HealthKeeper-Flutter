@@ -72,7 +72,7 @@ class HkListTile extends StatelessWidget {
             trailing!,
           ] else if (showChevron) ...[
             const SizedBox(width: 8),
-            Icon(Icons.chevron_right, size: 18, color: AppColors.textFaint),
+            const Icon(Icons.chevron_right, size: 18, color: AppColors.textFaint),
           ],
         ],
       ),

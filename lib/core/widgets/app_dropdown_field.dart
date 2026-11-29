@@ -27,7 +27,7 @@ class AppDropdownField extends StatelessWidget {
     return DropdownButtonFormField<String>(
       initialValue: value,
       style: AppTypography.cardTitle.copyWith(fontSize: 15, height: 1.4),
-      icon: Icon(Icons.expand_more, size: 18, color: AppColors.textFaint),
+      icon: const Icon(Icons.expand_more, size: 18, color: AppColors.textFaint),
       decoration: InputDecoration(
         labelText: required ? '$label *' : label,
         errorText: errorText,

@@ -8,154 +8,102 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  /// Role colours (background, surface, ink, muted text, borders, status) have a
-  /// light and a dark value; the app sets which one is current from the active
-  /// theme (see [setBrightness], called in `app.dart`), and rebuilds the screens
-  /// when it changes. Brand hues stay the same in both.
-  static bool _dark = false;
-
-  static bool get isDark => _dark;
-
-  static void setBrightness(Brightness b) => _dark = b == Brightness.dark;
-
-  /// Runs [build] with the palette for [b] (used to build each ThemeData with its
-  /// own colours), then puts the current palette back.
-  static T using<T>(Brightness b, T Function() build) {
-    final was = _dark;
-    _dark = b == Brightness.dark;
-    try {
-      return build();
-    } finally {
-      _dark = was;
-    }
-  }
-
   // ---------------------------------------------------------------------
   // Brand
   // ---------------------------------------------------------------------
 
   /// Primary brand green. Buttons, active tab, links, focus rings.
-  static Color get primary =>
-      _dark ? const Color(0xFF9BC7AC) : const Color(0xFF1E4D3B);
+  static const primary = Color(0xFF1E4D3B);
 
   /// Pressed / hovered state of [primary].
-  static Color get primaryDark =>
-      _dark ? const Color(0xFF7FB394) : const Color(0xFF143329);
+  static const primaryDark = Color(0xFF143329);
 
   /// Tinted green surface used behind chips, badges and the "Active" pill.
-  static Color get primaryContainer =>
-      _dark ? const Color(0xFF24392E) : const Color(0xFFE7EEE9);
+  static const primaryContainer = Color(0xFFE7EEE9);
 
   /// Slightly deeper tinted green surface used for privacy/trust callouts.
-  static Color get primarySoft =>
-      _dark ? const Color(0xFF1F3329) : const Color(0xFFEAF0EB);
+  static const primarySoft = Color(0xFFEAF0EB);
 
   /// Border colour paired with [primarySoft] callouts.
-  static Color get primarySoftBorder =>
-      _dark ? const Color(0xFF2D4637) : const Color(0xFFD8E3DB);
+  static const primarySoftBorder = Color(0xFFD8E3DB);
 
   /// Off-white text/icons drawn on top of [primary] or [inkStrong].
-  static Color get onPrimary =>
-      _dark ? const Color(0xFF0D1F16) : const Color(0xFFF7F4EE);
+  static const onPrimary = Color(0xFFF7F4EE);
 
   // Backward-compatible aliases used before the redesign.
-  static Color get primaryLight => primaryContainer;
+  static const primaryLight = primaryContainer;
 
   // ---------------------------------------------------------------------
   // Background / surface / border
   // ---------------------------------------------------------------------
 
   /// App canvas colour ("bone"). Scaffold background.
-  static Color get background =>
-      _dark ? const Color(0xFF101714) : const Color(0xFFF2EEE6);
+  static const background = Color(0xFFF2EEE6);
 
   /// Card / sheet / list-tile fill.
-  static Color get surface =>
-      _dark ? const Color(0xFF19211D) : const Color(0xFFFFFFFF);
+  static const surface = Color(0xFFFFFFFF);
 
   /// Neutral warm surface used for stat tiles, tag chips, subtle callouts.
-  static Color get surfaceMuted =>
-      _dark ? const Color(0xFF222B26) : const Color(0xFFEFEBE1);
+  static const surfaceMuted = Color(0xFFEFEBE1);
 
   /// Hairline border around cards and tiles.
-  static Color get border =>
-      _dark ? const Color(0xFF2F3833) : const Color(0xFFE3DED3);
+  static const border = Color(0xFFE3DED3);
 
   /// Lighter divider between rows inside a card.
-  static Color get divider =>
-      _dark ? const Color(0xFF27302B) : const Color(0xFFEDE9DF);
+  static const divider = Color(0xFFEDE9DF);
 
   /// Even lighter divider used inside dense field lists.
-  static Color get dividerFaint =>
-      _dark ? const Color(0xFF222A26) : const Color(0xFFF3F0E8);
+  static const dividerFaint = Color(0xFFF3F0E8);
 
   /// Dashed-border colour for "add" affordances.
-  static Color get borderDashed =>
-      _dark ? const Color(0xFF46514B) : const Color(0xFFCFC8BA);
+  static const borderDashed = Color(0xFFCFC8BA);
 
   // ---------------------------------------------------------------------
   // Text
   // ---------------------------------------------------------------------
 
   /// Primary reading text ("ink").
-  static Color get ink =>
-      _dark ? const Color(0xFFEDEAE1) : const Color(0xFF17211C);
+  static const ink = Color(0xFF17211C);
 
   /// Deepest ink — used for dark surfaces (splash, doc viewer, scanner bg).
   static const inkStrong = Color(0xFF143329);
 
   /// Secondary text — captions, meta rows, muted labels.
-  static Color get textMuted =>
-      _dark ? const Color(0xFFA3ADA7) : const Color(0xFF8A9490);
+  static const textMuted = Color(0xFF8A9490);
 
   /// Tertiary text — dates, eyebrow labels, timestamps.
-  static Color get textMuted2 =>
-      _dark ? const Color(0xFF8B958F) : const Color(0xFFA6ACA5);
+  static const textMuted2 = Color(0xFFA6ACA5);
 
   /// Body copy in secondary paragraphs (onboarding, empty states).
-  static Color get textMuted3 =>
-      _dark ? const Color(0xFFB3BCB6) : const Color(0xFF6E7873);
+  static const textMuted3 = Color(0xFF6E7873);
 
   /// Slightly darker muted body text.
-  static Color get textMuted4 =>
-      _dark ? const Color(0xFFC4CCC6) : const Color(0xFF5A655F);
+  static const textMuted4 = Color(0xFF5A655F);
 
   /// Default icon / label colour on nav and secondary actions.
-  static Color get textMuted5 =>
-      _dark ? const Color(0xFFB8C1BB) : const Color(0xFF4C5852);
+  static const textMuted5 = Color(0xFF4C5852);
 
   /// Faint text — chevrons, disabled affordances.
-  static Color get textFaint =>
-      _dark ? const Color(0xFF5C6660) : const Color(0xFFC2C8C2);
+  static const textFaint = Color(0xFFC2C8C2);
 
   /// Faintest text — chart axis labels.
-  static Color get textFaint2 =>
-      _dark ? const Color(0xFF6B756F) : const Color(0xFFB4BAB4);
+  static const textFaint2 = Color(0xFFB4BAB4);
 
   // ---------------------------------------------------------------------
   // Status
   // ---------------------------------------------------------------------
 
-  static Color get success =>
-      _dark ? const Color(0xFF8FC9A6) : const Color(0xFF2F6B4F);
-  static Color get successBg =>
-      _dark ? const Color(0xFF1E3127) : const Color(0xFFE7EEE9);
+  static const success = Color(0xFF2F6B4F);
+  static const successBg = Color(0xFFE7EEE9);
 
-  static Color get warning =>
-      _dark ? const Color(0xFFE0B477) : const Color(0xFF8C5F22);
-  static Color get warningBg =>
-      _dark ? const Color(0xFF3A2E1C) : const Color(0xFFF8EFE3);
-  static Color get warningSurface =>
-      _dark ? const Color(0xFF2C251A) : const Color(0xFFFBF6EE);
-  static Color get warningBorder =>
-      _dark ? const Color(0xFF4D3E27) : const Color(0xFFEADCC6);
+  static const warning = Color(0xFF8C5F22);
+  static const warningBg = Color(0xFFF8EFE3);
+  static const warningSurface = Color(0xFFFBF6EE);
+  static const warningBorder = Color(0xFFEADCC6);
 
-  static Color get error =>
-      _dark ? const Color(0xFFE5A498) : const Color(0xFFA2402F);
-  static Color get errorBg =>
-      _dark ? const Color(0xFF3A211C) : const Color(0xFFFCF6F4);
-  static Color get errorBorder =>
-      _dark ? const Color(0xFF55322A) : const Color(0xFFE7D3CE);
+  static const error = Color(0xFFA2402F);
+  static const errorBg = Color(0xFFFCF6F4);
+  static const errorBorder = Color(0xFFE7D3CE);
 
   // ---------------------------------------------------------------------
   // Dark surfaces (splash / scanner / document viewer)
@@ -192,8 +140,8 @@ class AppColors {
   // Legacy / still-referenced tokens (retuned to the new palette)
   // ---------------------------------------------------------------------
 
-  static Color get mediumGray => textMuted;
-  static Color get darkGray => ink;
+  static const mediumGray = textMuted;
+  static const darkGray = ink;
 
   static const darkSurface = Color(0xFF12181C);
   static const darkSurfaceVariant = Color(0xFF1B2420);
@@ -208,18 +156,18 @@ class AppColors {
     hueHeartRate,
   ];
 
-  static Color get zoneCriticalLow => error;
-  static Color get zoneWarning => warning;
-  static Color get zoneNormal => success;
-  static Color get zoneCriticalHigh => error;
+  static const zoneCriticalLow = error;
+  static const zoneWarning = warning;
+  static const zoneNormal = success;
+  static const zoneCriticalHigh = error;
 
   static const paywallPurple = Color(0xFF7A5AA0);
   static const paywallPink = Color(0xFFA8455C);
   static const paywallYellow = Color(0xFFB07C3A);
 
-  static Color get syncPending => warning;
-  static Color get syncFailed => error;
-  static Color get syncSuccess => success;
+  static const syncPending = warning;
+  static const syncFailed = error;
+  static const syncSuccess = success;
 
   /// Get avatar color by index (cycles through palette).
   static Color getAvatarColor(int index) =>
@@ -231,24 +179,24 @@ class AppColors {
 
   static const lightColorScheme = ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF1E4D3B),
-    onPrimary: Color(0xFFF7F4EE),
-    primaryContainer: Color(0xFFE7EEE9),
-    onPrimaryContainer: Color(0xFF1E4D3B),
+    primary: primary,
+    onPrimary: onPrimary,
+    primaryContainer: primaryContainer,
+    onPrimaryContainer: primary,
     secondary: hueOxygen,
     onSecondary: Colors.white,
     secondaryContainer: Color(0xFFDCE7EC),
     onSecondaryContainer: Color(0xFF17323F),
-    surface: Color(0xFFFFFFFF),
-    onSurface: Color(0xFF17211C),
-    surfaceContainerHighest: Color(0xFFF2EEE6),
-    onSurfaceVariant: Color(0xFF8A9490),
-    error: Color(0xFFA2402F),
+    surface: surface,
+    onSurface: ink,
+    surfaceContainerHighest: background,
+    onSurfaceVariant: textMuted,
+    error: error,
     onError: Colors.white,
-    outline: Color(0xFFE3DED3),
-    outlineVariant: Color(0xFFEDE9DF),
+    outline: border,
+    outlineVariant: divider,
     inverseSurface: inkStrong,
-    onInverseSurface: Color(0xFFF7F4EE),
+    onInverseSurface: onPrimary,
   );
 
   static const darkColorScheme = ColorScheme(
@@ -261,15 +209,15 @@ class AppColors {
     onSecondary: Color(0xFF0D1F16),
     secondaryContainer: Color(0xFF223842),
     onSecondaryContainer: Color(0xFFD6E7EC),
-    surface: Color(0xFF19211D),
+    surface: darkSurface,
     onSurface: Color(0xFFEDEAE1),
-    surfaceContainerHighest: Color(0xFF101714),
+    surfaceContainerHighest: darkSurfaceVariant,
     onSurfaceVariant: darkOnSurfaceVariant,
     error: Color(0xFFE5A498),
     onError: Color(0xFF3A0A03),
-    outline: Color(0xFF2F3833),
+    outline: Color(0xFF3A443E),
     outlineVariant: Color(0xFF2A322D),
     inverseSurface: Color(0xFFEDEAE1),
-    onInverseSurface: Color(0xFF19211D),
+    onInverseSurface: darkSurface,
   );
 }

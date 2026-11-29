@@ -39,7 +39,7 @@ class _UploadCard extends StatelessWidget {
           theme.colorScheme.primary
         ),
       'ready' => (
-          Icon(Icons.check_circle, color: AppColors.zoneNormal),
+          const Icon(Icons.check_circle, color: AppColors.zoneNormal),
           'Complete · ${LabFormat.results(upload.resultCount)} to review',
           AppColors.zoneNormal
         ),

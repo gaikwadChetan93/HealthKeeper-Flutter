@@ -64,23 +64,17 @@ class VitalModuleColors {
     ),
   };
 
-  static VitalColors get _defaultColors => VitalColors(
-        backgroundColor: AppColors.surfaceMuted,
-        iconTint: AppColors.textMuted,
-      );
+  static const _defaultColors = VitalColors(
+    backgroundColor: AppColors.surfaceMuted,
+    iconTint: AppColors.textMuted,
+  );
 
-  /// The light backgrounds above are pale tints; in dark mode the tile gets a
-  /// dark tint of its own hue instead.
   static Color getBackgroundColor(String moduleKey) =>
-      getColors(moduleKey).backgroundColor;
+      _colorMap[moduleKey]?.backgroundColor ?? _defaultColors.backgroundColor;
 
-  static Color getIconTint(String moduleKey) => getColors(moduleKey).iconTint;
+  static Color getIconTint(String moduleKey) =>
+      _colorMap[moduleKey]?.iconTint ?? _defaultColors.iconTint;
 
-  static VitalColors getColors(String moduleKey) {
-    final c = _colorMap[moduleKey] ?? _defaultColors;
-    if (!AppColors.isDark) return c;
-    return VitalColors(
-        backgroundColor: AppColors.tint(c.iconTint, 0.22),
-        iconTint: c.iconTint);
-  }
+  static VitalColors getColors(String moduleKey) =>
+      _colorMap[moduleKey] ?? _defaultColors;
 }
