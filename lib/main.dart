@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app/app.dart';
 import 'app/theme/app_typography.dart';
+import 'core/state/export_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _loadFonts();
+  // An export downloaded for sharing last time isn't kept on the phone.
+  unawaited(clearExportFiles());
   runApp(const ProviderScope(child: HealthKeeperApp()));
 }
 

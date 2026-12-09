@@ -32,6 +32,13 @@ class _DataExportScreenState extends ConsumerState<DataExportScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // Downloads from an earlier visit aren't kept; "Save or share" fetches it again.
+    clearExportFiles();
+  }
+
+  @override
   void dispose() {
     _poll?.cancel();
     super.dispose();
