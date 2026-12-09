@@ -7,6 +7,7 @@ import '../../../app/route_constants.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../app/theme/app_typography.dart';
+import '../../../core/files/picked_files.dart';
 import '../../../core/state/lab_upload_providers.dart';
 import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/load_error_view.dart';
@@ -144,8 +145,10 @@ Future<void> uploadLabReport(
     type: FileType.custom,
     allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
   );
-  if (file == null || !context.mounted) return;
+  if (file == null) return;
   final bytes = await file.readAsBytes();
+  // The bytes are in memory now; the picker's copy on the phone isn't needed.
+  await clearPickedFiles();
   if (!context.mounted) return;
   showDialog<void>(
     context: context,

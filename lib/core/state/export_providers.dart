@@ -66,7 +66,8 @@ class ExportActions {
   }
 
   /// Downloads the ZIP into the app's temporary folder, ready to share or save.
-  /// The phone clears that folder; nothing is kept in the app's own storage.
+  /// Each "Save or share" downloads it again; the copy here is removed by
+  /// [clearExportFiles] the next time the app starts or the export screen opens.
   Future<File> download(DataExport export) async {
     final bytes = await _ref
         .read(apiClientProvider)
@@ -74,9 +75,39 @@ class ExportActions {
     final dir = await getTemporaryDirectory();
     final d = export.createdAt;
     final name =
-        'health-keeper-export-${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}.zip';
+        '$exportFilePrefix${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}.zip';
     final file = File('${dir.path}/$name');
     await file.writeAsBytes(bytes, flush: true);
     return file;
   }
+}
+
+const exportFilePrefix = 'health-keeper-export-';
+
+/// Removes exported ZIPs left on the phone: the one downloaded for sharing and
+/// the copy the share sheet keeps (in its own `share_plus` folder). Run when the
+/// app starts and when the export screen opens, not right after sharing: an app
+/// such as Gmail may still be reading the file after the share sheet closes.
+/// The person's own saved or sent copy is outside the app and isn't touched; the
+/// export stays on the server for 7 days, so it can always be downloaded again.
+Future<int> clearExportFiles([Directory? folder]) async {
+  var removed = 0;
+  try {
+    final root = folder ?? await getTemporaryDirectory();
+    for (final dir in [root, Directory('${root.path}/share_plus')]) {
+      if (!await dir.exists()) continue;
+      await for (final entity in dir.list()) {
+        final name = entity.uri.pathSegments.last;
+        if (entity is File &&
+            name.startsWith(exportFilePrefix) &&
+            name.endsWith('.zip')) {
+          await entity.delete();
+          removed++;
+        }
+      }
+    }
+  } catch (_) {
+    // Best effort: the phone also clears its temporary folder by itself.
+  }
+  return removed;
 }

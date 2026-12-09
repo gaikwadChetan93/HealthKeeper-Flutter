@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -42,4 +44,28 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Release builds must talk to the API over HTTPS (see lib/core/api/api_config.dart):
+// stop the build here rather than ship an app that sends health data unencrypted.
+// For a release build against a developer's machine only: --dart-define=ALLOW_HTTP_API=true
+val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.mapNotNull { runCatching { String(Base64.getDecoder().decode(it)) }.getOrNull() }
+    ?.mapNotNull { it.split("=", limit = 2).takeIf { kv -> kv.size == 2 }?.let { kv -> kv[0] to kv[1] } }
+    ?.toMap()
+    ?: emptyMap()
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val apiUrl = dartDefines["API_BASE_URL"].orEmpty()
+    val allowHttp = dartDefines["ALLOW_HTTP_API"] == "true"
+    doFirst {
+        if (!allowHttp && !apiUrl.startsWith("https://")) {
+            throw GradleException(
+                "Release builds must use https:// for API_BASE_URL (got '$apiUrl'). " +
+                    "Build with --dart-define=API_BASE_URL=https://... " +
+                    "(for a local test only, add --dart-define=ALLOW_HTTP_API=true)."
+            )
+        }
+    }
 }
