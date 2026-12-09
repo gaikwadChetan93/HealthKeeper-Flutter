@@ -112,6 +112,27 @@ class _Banner extends StatelessWidget {
 
 /// Lines that looked like results but whose test we don't know, so nothing is guessed.
 /// Each can be added as the person's own test (under its printed name) or suggested to us.
+// Small buttons so the line itself keeps most of the width.
+final _compact = ButtonStyle(
+  visualDensity: VisualDensity.compact,
+  padding: WidgetStateProperty.all(
+      const EdgeInsets.symmetric(horizontal: 14, vertical: 6)),
+  minimumSize: WidgetStateProperty.all(const Size(0, 40)),
+);
+
+/// How wide the row's buttons ("Suggest", and "Add" when offered) are at the
+/// person's text size.
+double _buttonsWidth(BuildContext context, {required bool withAdd}) {
+  final style = Theme.of(context).textTheme.labelLarge;
+  double label(String t) => (TextPainter(
+        text: TextSpan(text: t, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout())
+          .width;
+  return label('Suggest') + 28 + 8 + (withAdd ? label('Add') + 28 + 6 : 0);
+}
+
 class UnrecognisedList extends ConsumerWidget {
   final List<String> lines;
 
@@ -142,31 +163,65 @@ class UnrecognisedList extends ConsumerWidget {
         style: AppTypography.caption,
       ),
       children: [
-        for (final (text, row) in items)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            title: Text(text, style: AppTypography.bodySecondary),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
+        for (final (i, (text, row)) in items.indexed)
+          // One line per row with room around it: with large text, buttons in a
+          // dense ListTile filled the whole row and touched the next one.
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: i == 0
+                ? null
+                : const BoxDecoration(
+                    border: Border(top: BorderSide(color: AppColors.border)),
+                  ),
+            child: LayoutBuilder(builder: (context, box) {
+              final label = Text(text, style: AppTypography.bodySecondary);
+              final buttons = <Widget>[
                 TextButton(
+                  style: _compact,
                   onPressed: () => showSuggestTestDialog(
                     context,
                     ref,
-                    initialName: row?.printedName ??
-                        text.split(RegExp(r'\s{2,}')).first,
+                    initialName:
+                        row?.printedName ?? text.split(RegExp(r'\s{2,}')).first,
                     initialUnit: row?.unit ?? '',
                   ),
                   child: const Text('Suggest'),
                 ),
                 if (row != null && onAdd != null)
                   FilledButton.tonal(
+                    style: _compact,
                     onPressed: () => onAdd!(row),
                     child: const Text('Add'),
                   ),
-              ],
-            ),
+              ];
+              // Side by side when the buttons leave the line at least 45% of the
+              // width; with very large text, the buttons go under the line.
+              if (box.maxWidth -
+                      _buttonsWidth(context, withAdd: buttons.length > 1) >=
+                  box.maxWidth * .45) {
+                return Row(children: [
+                  Expanded(child: label),
+                  const SizedBox(width: 8),
+                  for (final (n, b) in buttons.indexed) ...[
+                    if (n > 0) const SizedBox(width: 6),
+                    b,
+                  ],
+                ]);
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  label,
+                  const SizedBox(height: 6),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: buttons,
+                  ),
+                ],
+              );
+            }),
           ),
       ],
     );
