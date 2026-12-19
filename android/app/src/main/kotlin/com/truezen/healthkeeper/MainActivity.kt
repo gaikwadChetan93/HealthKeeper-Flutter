@@ -1,4 +1,4 @@
-package com.example.health_keeper
+package com.truezen.healthkeeper
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
