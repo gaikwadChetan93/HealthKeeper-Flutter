@@ -24,6 +24,24 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Sign in with Google (see lib/core/auth/google_auth.dart). Public client IDs from the
+	     Google Cloud project healthkeeper-prod; the URL scheme is the iOS client ID reversed,
+	     so Google's sign-in page can return to the app. -->
+	<key>GIDClientID</key>
+	<string>462954228212-ntr4qhb2dla3c66rmcnav32ctj215l73.apps.googleusercontent.com</string>
+	<key>GIDServerClientID</key>
+	<string>462954228212-lcikg7fi5otm2p1oae01q49o1ju6g48i.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.462954228212-ntr4qhb2dla3c66rmcnav32ctj215l73</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

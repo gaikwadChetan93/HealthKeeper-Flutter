@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -5,6 +6,7 @@ import '../api/api_config.dart';
 import '../api/api_exception.dart';
 import '../api/token_store.dart';
 import '../models/record_item.dart';
+import 'google_auth.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(baseUrl: ApiConfig.baseUrl, tokens: TokenStore());
@@ -76,7 +78,7 @@ class AuthController extends StateNotifier<AuthState> {
     final data = await _api.post('/v1/auth/dev-token', auth: false, body: {
       'email': email,
       'name': name,
-      'platform': 'android',
+      'platform': _platform,
       'device_name': 'Emulator',
       'restore': restore,
     });
@@ -87,11 +89,14 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> googleSignIn(String idToken, {bool restore = false}) async {
     final data = await _api.post('/v1/auth/token', auth: false, body: {
       'id_token': idToken,
-      'platform': 'android',
+      'platform': _platform,
       'restore': restore,
     });
     await _signedIn(data as Map<String, dynamic>);
   }
+
+  static String get _platform =>
+      defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
 
   Future<void> _signedIn(Map<String, dynamic> data) async {
     await _api.tokens
@@ -107,6 +112,7 @@ class AuthController extends StateNotifier<AuthState> {
             body: {'confirm': 'DELETE', 'immediately': immediately})
         as Map<String, dynamic>;
     await _api.tokens.clear();
+    await GoogleAuth.signOut();
     state = const AuthState(AuthStatus.signedOut);
     final after = data['purge_after'] as String?;
     return after == null ? null : DateTime.parse(after).toLocal();
@@ -119,6 +125,8 @@ class AuthController extends StateNotifier<AuthState> {
       // Signing out on this device works even if the server can't be reached.
     }
     await _api.tokens.clear();
+    // So the next sign-in shows Google's account picker again.
+    await GoogleAuth.signOut();
     state = const AuthState(AuthStatus.signedOut);
   }
 

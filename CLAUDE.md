@@ -41,6 +41,7 @@ Records are generic: `RecordItem` holds the module key and a `payload` map keyed
 - `lib/core/api/api_client.dart` — HTTP client: bearer token, automatic refresh on 401, `ApiException` from the API's error envelope, `If-Match` on updates, `Idempotency-Key` on creates
 - `lib/core/api/api_config.dart` — API base URL (`--dart-define=API_BASE_URL`; debug defaults to the local backend)
 - `lib/core/auth/auth_controller.dart` — Sign-in state (`starting` / `signedOut` / `signedIn` + `/v1/me`), dev sign-in (debug builds, local backend only), consents, sign-out
+- `lib/core/auth/google_auth.dart` — Sign in with Google (`google_sign_in`): account picker → Google ID token → `/v1/auth/token`. App ID `com.truezen.healthkeeper` (Android and iOS). Client IDs are from the Google Cloud project `healthkeeper-prod`; each Android signing key's SHA-1 (every developer's debug key, upload key, Play app signing key) must be registered there for sign-in to work. While the consent screen is in Testing, only listed test users can sign in.
 - `lib/core/state/api_providers.dart` — `membersProvider`, `recordsProvider((memberId, module, query))` with paging, `recordProvider(id)`, `summaryProvider(memberId)`, `recordActionsProvider` (create/update/delete + refresh)
 - `lib/core/state/form_state_notifier.dart` — Form data + validation state (server field errors via `setErrors`)
 - State pattern: `AsyncValue<List<T>>` → `.when(loading: ..., error: ..., data: ...)`, empty = data with empty list

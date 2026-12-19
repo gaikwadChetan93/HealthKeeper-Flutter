@@ -7,6 +7,7 @@ import '../../../app/theme/app_shadows.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/api/api_config.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/auth/google_auth.dart';
 import '../../../core/widgets/fill_or_scroll.dart';
 import '../../../core/widgets/hk_card.dart';
 import '../theme/hk_brand_tokens.dart';
@@ -28,16 +29,33 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   String? _authMessage;
   bool _isError = false;
 
-  /// Entry point for Android Credential Manager / Google Identity Services.
-  /// Once OAuth client IDs and the Credential Manager plugin are configured,
-  /// exchange the returned ID token via `authProvider.notifier.googleSignIn`.
+  /// Google's account picker, then the API exchanges Google's ID token for
+  /// Health Keeper's own tokens.
   Future<void> _googleSignIn() async {
     setState(() {
-      _authMessage =
-          'Google Sign-In requires Android & Web OAuth Client IDs to be '
-          'configured in this build. Use Developer sign-in below for local testing.';
+      _isLoading = true;
+      _authMessage = null;
       _isError = false;
     });
+    try {
+      final idToken = await GoogleAuth.signIn();
+      if (idToken == null || !mounted) return; // closed the account picker
+      await signInWithRestore(
+        context,
+        (restore) => ref
+            .read(authProvider.notifier)
+            .googleSignIn(idToken, restore: restore),
+      );
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _authMessage = '$e';
+          _isError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   Future<void> _devSignIn() async {
