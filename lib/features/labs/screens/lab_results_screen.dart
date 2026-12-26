@@ -58,7 +58,17 @@ class _LabResultsScreenState extends ConsumerState<LabResultsScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          StandardAppHeader(title: 'Lab Results', onBack: () => context.pop()),
+          StandardAppHeader(
+            title: 'Lab Results',
+            onBack: () => context.pop(),
+            actions: [
+              IconButton(
+                tooltip: 'Show on the body',
+                icon: const Icon(Icons.accessibility_new_rounded),
+                onPressed: () => context.push(Routes.body(widget.memberId)),
+              ),
+            ],
+          ),
           if (member != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -285,8 +295,8 @@ class _ReportCard extends StatelessWidget {
                   if (report.flaggedCount > 0) ...[
                     const SizedBox(height: 6),
                     Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.errorBg,
                         borderRadius:

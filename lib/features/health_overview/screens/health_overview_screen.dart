@@ -61,6 +61,11 @@ class _HealthOverviewScreenState extends ConsumerState<HealthOverviewScreen> {
             title: 'Health Overview',
             onBack: () => context.pop(),
             actions: [
+              IconButton(
+                tooltip: 'Body Insights',
+                icon: const Icon(Icons.accessibility_new_rounded),
+                onPressed: () => context.push(Routes.body(widget.memberId)),
+              ),
               if (member != null)
                 IconButton(
                   tooltip: 'Edit profile',

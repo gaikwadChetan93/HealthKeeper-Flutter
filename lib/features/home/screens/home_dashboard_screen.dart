@@ -24,6 +24,7 @@ import '../../../core/widgets/hk_empty_state.dart';
 import '../../../core/widgets/hk_section_header.dart';
 import '../../../core/widgets/load_error_view.dart';
 import '../../../core/widgets/shimmer_loading.dart';
+import '../../body/widgets/body_insights_card.dart';
 import '../../labs/widgets/add_lab_choice.dart';
 import '../../labs/widgets/pending_uploads.dart';
 import '../../vitals/config/vital_chart_config.dart';
@@ -140,7 +141,8 @@ class HomeDashboardScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   PendingUploads(memberId: member.id),
                   _FlaggedLabsBanner(member: member),
-                  const SizedBox(height: 10),
+                  BodyInsightsCard(member: member),
+                  const SizedBox(height: 18),
                   _VitalsSnapshotSection(member: member),
                   const SizedBox(height: 22),
                   _RecordsOverviewSection(member: member),

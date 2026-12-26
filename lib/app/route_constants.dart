@@ -46,6 +46,14 @@ class Routes {
   static String labUploadReview(String uploadId) =>
       '/lab-upload/$uploadId/review';
 
+  /// The PDF or photo a lab report was read from.
+  static String labSource(String reportId) => '/lab-report/$reportId/original';
+
+  // Body Insights: lab results on a 3D body, optionally opened on one area.
+  static String body(String memberId, {String? area}) => area == null
+      ? '/body/$memberId'
+      : '/body/$memberId?area=${Uri.encodeQueryComponent(area)}';
+
   // Vital charts
   static String vitalChart(String vitalKey, String memberId) =>
       '/vitals/$vitalKey/$memberId/chart';

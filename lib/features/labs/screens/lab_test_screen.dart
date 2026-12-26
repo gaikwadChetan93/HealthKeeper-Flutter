@@ -7,6 +7,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimens.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/models/lab.dart';
+import '../../../core/state/api_providers.dart';
 import '../../../core/state/lab_providers.dart';
 import '../../../core/widgets/hk_card.dart';
 import '../../../core/widgets/hk_section_header.dart';
@@ -40,6 +41,15 @@ class LabTestScreen extends ConsumerWidget {
           StandardAppHeader(
             title: series.valueOrNull?.name ?? 'Lab Test',
             onBack: () => context.pop(),
+            actions: [
+              if (_bodyArea(ref) case final area?)
+                IconButton(
+                  tooltip: 'Show on the body',
+                  icon: const Icon(Icons.accessibility_new_rounded),
+                  onPressed: () =>
+                      context.push(Routes.body(memberId, area: area)),
+                ),
+            ],
           ),
           Expanded(
             child: series.when(
@@ -61,6 +71,18 @@ class LabTestScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// The body area this test is linked with (directly first), for this member's body.
+  String? _bodyArea(WidgetRef ref) {
+    final links =
+        ref.watch(labCatalogProvider).valueOrNull?.byId(testId)?.body ?? [];
+    final sex = ref.watch(memberProvider(memberId))?.sex;
+    final fits = [
+      for (final l in links)
+        if (l.sex == null || l.sex == sex) l
+    ]..sort((a, b) => (a.isDirect ? 0 : 1).compareTo(b.isDirect ? 0 : 1));
+    return fits.firstOrNull?.area;
   }
 
   Widget _body(BuildContext context, LabSeries s) {

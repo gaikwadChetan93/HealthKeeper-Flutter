@@ -8,6 +8,8 @@ import '../features/auth/screens/consent_screen.dart';
 import '../features/auth/screens/sign_in_screen.dart';
 import '../features/auth/screens/splash_screen.dart';
 import '../features/auth/screens/welcome_screen.dart';
+import '../features/body/screens/body_insights_screen.dart';
+import '../features/body/screens/source_report_screen.dart';
 import '../features/doctors/screens/add_doctor_screen.dart';
 import '../features/doctors/screens/doctor_detail_screen.dart';
 import '../features/doctors/screens/my_doctors_screen.dart';
@@ -184,6 +186,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/lab-report/:reportId',
         builder: (_, state) =>
             LabReportScreen(reportId: state.pathParameters['reportId']!),
+      ),
+      GoRoute(
+        path: '/lab-report/:reportId/original',
+        builder: (_, state) =>
+            SourceReportScreen(reportId: state.pathParameters['reportId']!),
+      ),
+
+      // Body Insights
+      GoRoute(
+        path: '/body/:memberId',
+        builder: (_, state) => BodyInsightsScreen(
+          memberId: state.pathParameters['memberId']!,
+          initialArea: state.uri.queryParameters['area'],
+        ),
       ),
       GoRoute(
         path: '/lab-upload/:uploadId',

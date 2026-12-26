@@ -14,11 +14,17 @@ import '../lab_format.dart';
 class LabTrendChart extends StatelessWidget with ChartStyle {
   final LabSeries series;
 
-  const LabTrendChart({super.key, required this.series});
+  /// Colour for a flag ('high', 'low', 'borderline', 'in_range', null); defaults to
+  /// [LabFormat.color]. Body Insights passes its own, which has no red.
+  final Color Function(String? flag)? flagColor;
+
+  const LabTrendChart({super.key, required this.series, this.flagColor});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorOf =
+        flagColor ?? (String? f) => LabFormat.color(f, theme.colorScheme);
     final pts = series.points;
     if (pts.isEmpty) return const SizedBox(height: 220);
     final start = pts.first.takenOn;
@@ -47,8 +53,7 @@ class LabTrendChart extends StatelessWidget with ChartStyle {
             HorizontalRangeAnnotation(
               y1: math.max(b.min ?? minY, minY),
               y2: math.min(b.max ?? maxY, maxY),
-              color: LabFormat.color(b.level, theme.colorScheme)
-                  .withValues(alpha: 0.08),
+              color: colorOf(b.level).withValues(alpha: 0.08),
             ),
     ];
 
@@ -108,7 +113,7 @@ class LabTrendChart extends StatelessWidget with ChartStyle {
               dotData: FlDotData(
                 getDotPainter: (spot, _, __, i) => FlDotCirclePainter(
                   radius: 5,
-                  color: LabFormat.color(pts[i].flag, theme.colorScheme),
+                  color: colorOf(pts[i].flag),
                   strokeWidth: 2,
                   strokeColor: theme.colorScheme.surface,
                 ),
