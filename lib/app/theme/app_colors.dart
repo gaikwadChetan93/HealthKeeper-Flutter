@@ -195,6 +195,17 @@ class AppColors {
   static const zoneNormal = success;
   static const zoneCriticalHigh = error;
 
+  // ── Body Insights ──
+  // The same colours as the 3D viewer (tool/anatomy/viewer/logic.mjs). No red: results
+  // are only compared with a range, and there is no validated severity scale.
+  static const bodyInfo = Color(0xFF4F8FD9);
+  static const bodyAttention = Color(0xFFF2A33A);
+  static const bodyHistory = Color(0xFF7D8CA6);
+  static const bodyNeutral = Color(0xFFCBD5E1);
+
+  /// Text on light surfaces for outside-range results (amber with enough contrast).
+  static const bodyAttentionText = warning;
+
   static const paywallPurple = blueAccent;
   static const paywallPink = tealBright;
   static const paywallYellow = warning;

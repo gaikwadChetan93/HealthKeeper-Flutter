@@ -61,6 +61,48 @@ class LabTestAbout {
         );
 }
 
+/// How a test is linked with a body area, from the catalog (reviewed and versioned on the server).
+/// 'direct': the test mainly reflects that area. 'related': a looser link or a risk marker.
+/// A link never says anything about anyone's result.
+class BodyLink {
+  final String area;
+  final String kind;
+
+  /// 'male' or 'female' when the area exists in one body only.
+  final String? sex;
+  final String why;
+
+  const BodyLink(
+      {required this.area, required this.kind, required this.why, this.sex});
+
+  bool get isDirect => kind == 'direct';
+
+  factory BodyLink.fromJson(Map<String, dynamic> j) => BodyLink(
+        area: j['area'] as String,
+        kind: j['kind'] as String,
+        sex: j['sex'] as String?,
+        why: j['why'] as String,
+      );
+}
+
+/// A body area the catalog can link tests with.
+class BodyAreaDef {
+  final String id;
+  final String label;
+  final String system;
+  final String? sex;
+
+  const BodyAreaDef(
+      {required this.id, required this.label, required this.system, this.sex});
+
+  factory BodyAreaDef.fromJson(Map<String, dynamic> j) => BodyAreaDef(
+        id: j['id'] as String,
+        label: j['label'] as String,
+        system: j['system'] as String,
+        sex: j['sex'] as String?,
+      );
+}
+
 /// A test in the catalog the app offers.
 class LabTestDef {
   final String id;
@@ -74,6 +116,9 @@ class LabTestDef {
   final List<String> altUnits;
   final Guideline? guideline;
   final LabTestAbout? about;
+
+  /// Body areas this test is linked with; empty for most blood tests and custom tests.
+  final List<BodyLink> body;
 
   /// Not in the catalog: saved under the person's own name for it, with any unit,
   /// exactly as typed. The server gives it an id from its name and unit.
@@ -89,6 +134,7 @@ class LabTestDef {
     required this.altUnits,
     this.guideline,
     this.about,
+    this.body = const [],
     this.isCustom = false,
   });
 
@@ -129,6 +175,10 @@ class LabTestDef {
         ],
         guideline: Guideline.fromJson(j['guideline'] as Map<String, dynamic>?),
         about: LabTestAbout.fromJson(j['about'] as Map<String, dynamic>?),
+        body: [
+          for (final b in (j['body'] as List? ?? const []))
+            BodyLink.fromJson(b as Map<String, dynamic>)
+        ],
       );
 }
 
@@ -136,7 +186,13 @@ class LabCatalog {
   final List<String> categories;
   final List<LabTestDef> tests;
 
-  const LabCatalog({required this.categories, required this.tests});
+  /// Areas tests can be linked with (empty from a server that predates Body Insights).
+  final List<BodyAreaDef> bodyAreas;
+
+  const LabCatalog(
+      {required this.categories,
+      required this.tests,
+      this.bodyAreas = const []});
 
   LabTestDef? byId(String id) => tests.where((t) => t.id == id).firstOrNull;
 
@@ -145,6 +201,10 @@ class LabCatalog {
         tests: [
           for (final t in j['tests'] as List)
             LabTestDef.fromJson(t as Map<String, dynamic>)
+        ],
+        bodyAreas: [
+          for (final a in (j['body_areas'] as List? ?? const []))
+            BodyAreaDef.fromJson(a as Map<String, dynamic>)
         ],
       );
 }
@@ -226,6 +286,26 @@ class LabResultItem {
       );
 }
 
+/// The PDF or photo a report was read from, kept by the server.
+class LabSourceFile {
+  final String name;
+  final String contentType;
+  final int? sizeBytes;
+
+  const LabSourceFile(
+      {required this.name, required this.contentType, this.sizeBytes});
+
+  bool get isPdf => contentType == 'application/pdf';
+
+  static LabSourceFile? fromJson(Map<String, dynamic>? j) => j == null
+      ? null
+      : LabSourceFile(
+          name: j['name'] as String? ?? '',
+          contentType: j['content_type'] as String,
+          sizeBytes: (j['size_bytes'] as num?)?.toInt(),
+        );
+}
+
 class LabReport {
   final String id;
   final String memberId;
@@ -237,6 +317,12 @@ class LabReport {
   final int version;
   final List<LabResultItem> results;
 
+  /// 'manual' (typed in) or 'upload' (read from a file and checked by the person).
+  final String source;
+
+  /// The original file, when the server still keeps it.
+  final LabSourceFile? sourceFile;
+
   const LabReport({
     required this.id,
     required this.memberId,
@@ -247,7 +333,11 @@ class LabReport {
     required this.flaggedCount,
     required this.version,
     required this.results,
+    this.source = 'manual',
+    this.sourceFile,
   });
+
+  bool get isFromUpload => source == 'upload';
 
   factory LabReport.fromJson(Map<String, dynamic> j, {String? memberId}) =>
       LabReport(
@@ -263,8 +353,31 @@ class LabReport {
           for (final r in (j['results'] as List? ?? const []))
             LabResultItem.fromJson(r as Map<String, dynamic>),
         ],
+        source: j['source'] as String? ?? 'manual',
+        sourceFile:
+            LabSourceFile.fromJson(j['source_file'] as Map<String, dynamic>?),
       );
 }
+
+/// When a test's results were outside their range, over all of them (or up to an as-of day).
+class LabTestHistory {
+  final DateTime? firstTakenOn;
+  final int flaggedCount;
+  final DateTime? lastFlaggedOn;
+
+  const LabTestHistory(
+      {this.firstTakenOn, this.flaggedCount = 0, this.lastFlaggedOn});
+
+  static LabTestHistory? fromJson(Map<String, dynamic>? j) => j == null
+      ? null
+      : LabTestHistory(
+          firstTakenOn: _date(j['first_taken_on']),
+          flaggedCount: (j['flagged_count'] as num?)?.toInt() ?? 0,
+          lastFlaggedOn: _date(j['last_flagged_on']),
+        );
+}
+
+DateTime? _date(dynamic v) => v == null ? null : DateTime.parse(v as String);
 
 /// One test on the member's "By test" list.
 class LabTestSummary {
@@ -274,6 +387,13 @@ class LabTestSummary {
   final int count;
   final LabResultItem latest;
   final double? previousValue;
+  final DateTime? previousTakenOn;
+
+  /// The result before [latest]: low | in_range | borderline | high, or null.
+  final String? previousFlag;
+
+  /// Null from a server that predates Body Insights.
+  final LabTestHistory? history;
 
   const LabTestSummary({
     required this.testId,
@@ -282,16 +402,25 @@ class LabTestSummary {
     required this.count,
     required this.latest,
     required this.previousValue,
+    this.previousTakenOn,
+    this.previousFlag,
+    this.history,
   });
 
-  factory LabTestSummary.fromJson(Map<String, dynamic> j) => LabTestSummary(
-        testId: j['test_id'] as String,
-        name: j['name'] as String,
-        category: j['category'] as String,
-        count: j['count'] as int,
-        latest: LabResultItem.fromJson(j['latest'] as Map<String, dynamic>),
-        previousValue: _d((j['previous'] as Map?)?['value']),
-      );
+  factory LabTestSummary.fromJson(Map<String, dynamic> j) {
+    final prev = j['previous'] as Map<String, dynamic>?;
+    return LabTestSummary(
+      testId: j['test_id'] as String,
+      name: j['name'] as String,
+      category: j['category'] as String,
+      count: j['count'] as int,
+      latest: LabResultItem.fromJson(j['latest'] as Map<String, dynamic>),
+      previousValue: _d(prev?['value']),
+      previousTakenOn: _date(prev?['taken_on']),
+      previousFlag: prev?['flag'] as String?,
+      history: LabTestHistory.fromJson(j['history'] as Map<String, dynamic>?),
+    );
+  }
 }
 
 /// All results of one test, oldest first.

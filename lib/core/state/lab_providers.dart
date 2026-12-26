@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
@@ -21,6 +23,40 @@ final labSummaryProvider = FutureProvider.autoDispose
     for (final t in data['tests'] as List)
       LabTestSummary.fromJson(t as Map<String, dynamic>)
   ];
+});
+
+typedef LabSummaryAsOfKey = ({String memberId, DateTime? asOf});
+
+/// The summary as it stood on a day ([asOf] null: today), with each test's history.
+/// Used by Body Insights; reloads for another account.
+final labSummaryAsOfProvider = FutureProvider.autoDispose
+    .family<List<LabTestSummary>, LabSummaryAsOfKey>((ref, key) async {
+  ref.watch(authProvider.select((s) => s.me?.id));
+  final asOf = key.asOf;
+  final data = await ref.read(apiClientProvider).get(
+    '/v1/members/${key.memberId}/lab-tests/summary',
+    query: {
+      if (asOf != null) 'as_of': asOf.toIso8601String().substring(0, 10),
+    },
+  ) as Map<String, dynamic>;
+  // Family members' results stay apart: never show an answer for someone else.
+  final owner = data['member_id'] as String?;
+  if (owner != null && owner != key.memberId) {
+    throw StateError('Lab summary for another member');
+  }
+  return [
+    for (final t in data['tests'] as List)
+      LabTestSummary.fromJson(t as Map<String, dynamic>)
+  ];
+});
+
+/// The PDF or photo a report was read from. Kept in memory only, never written to disk.
+final labSourceProvider =
+    FutureProvider.autoDispose.family<Uint8List, String>((ref, reportId) async {
+  final bytes = await ref
+      .read(apiClientProvider)
+      .getBytes('/v1/lab-reports/$reportId/source');
+  return bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
 });
 
 /// A member's lab reports, newest first (without their results).
@@ -48,10 +84,9 @@ typedef LabSeriesKey = ({String memberId, String testId});
 final labSeriesProvider = FutureProvider.autoDispose
     .family<LabSeries, LabSeriesKey>((ref, key) async {
   return LabSeries.fromJson(await ref
-          .read(apiClientProvider)
-          .get('/v1/members/${key.memberId}/lab-tests/'
-              '${Uri.encodeComponent(key.testId)}/series')
-      as Map<String, dynamic>);
+      .read(apiClientProvider)
+      .get('/v1/members/${key.memberId}/lab-tests/'
+          '${Uri.encodeComponent(key.testId)}/series') as Map<String, dynamic>);
 });
 
 /// One result being typed in.
@@ -148,6 +183,7 @@ class LabActions {
 
   void _changed(String memberId, {String? reportId}) {
     _ref.invalidate(labSummaryProvider(memberId));
+    _ref.invalidate(labSummaryAsOfProvider);
     _ref.invalidate(labReportsProvider(memberId));
     _ref.invalidate(labSeriesProvider);
     if (reportId != null) _ref.invalidate(labReportProvider(reportId));

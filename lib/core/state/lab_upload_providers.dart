@@ -101,6 +101,7 @@ class LabUploadActions {
     _ref.invalidate(labUploadsProvider(up.memberId));
     _ref.invalidate(labUploadProvider(up.id));
     _ref.invalidate(labSummaryProvider(up.memberId));
+    _ref.invalidate(labSummaryAsOfProvider);
     _ref.invalidate(labReportsProvider(up.memberId));
     _ref.invalidate(labSeriesProvider);
   }
