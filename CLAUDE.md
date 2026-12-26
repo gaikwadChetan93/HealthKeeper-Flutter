@@ -46,6 +46,11 @@ Module categories: `quickHealth` (record modules) and `vitalOverview` (vital mod
 - **Doctors** (`doctor_providers.dart`) are real data. A record links to a saved doctor through the module's doctor field (`lib/core/records/doctor_fields.dart`, which mirrors the server's `DOCTOR_FIELDS`); the linked id travels in form state under `_doctorId`.
 - **Privacy** (`lib/features/privacy/`, `privacy_providers.dart`, `export_providers.dart`): consents, data export, nominee, privacy contact, account deletion and restore.
 - **App lock** (`lib/core/security/`): optional `local_auth` lock that is set per device. `AppLockGate` wraps every route in `app.dart`'s `MaterialApp.router` builder.
+- **Body Insights** (`lib/core/body/`, `body_providers.dart`, `lib/features/body/`, `docs/body-insights.md`): lab results on an interactive 3D body.
+  - Which tests relate to which body area comes from the server's lab catalog (`body_areas` and per-test `body` links). `anatomy_areas.dart` maps area ids to meshes, and `buildBodyMap` builds the per-area findings and `AreaState`.
+  - The 3D view is three.js in a network-free WebView (`assets/anatomy/`, source in `tool/anatomy/`) behind the `BodyViewController` interface. It receives only area ids, states and view commands, never results or names. Tests use `FakeBodyViewController`.
+  - Original uploaded reports open in memory only (`SourceReportScreen`; PDFs through pdf.js in a second WebView).
+  - Keep it safe: no red, no scores, no diagnoses, and missing data is never shown as healthy. Keep the exact disclaimer (`bodyDisclaimerText`). A change to the mapping needs a clinician's review.
 - Paywall/subscription and invite screens are placeholders ("Coming Soon").
 
 ### API, sign-in and state — Riverpod
