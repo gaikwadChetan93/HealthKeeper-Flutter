@@ -1,0 +1,37 @@
+{
+  "note": "Pinned inputs of the Body Insights models. fetch.mjs downloads each into .cache/ and refuses a file whose sha256 differs.",
+  "upstream": {
+    "name": "open-anatomy-3d",
+    "repository": "https://github.com/MervinR07/open-anatomy-3d",
+    "commit": "c050aa7",
+    "code_license": "MIT",
+    "model_license": "CC BY 4.0"
+  },
+  "files": [
+    {
+      "name": "anatomy-male.glb",
+      "url": "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7/packages/open-anatomy-3d/models/anatomy-male.glb",
+      "sha256": "25248bef02f0ca43eedbd25231f8b6f9681865a57016f9d5e352d407407336c7"
+    },
+    {
+      "name": "anatomy-female.glb",
+      "url": "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7/packages/open-anatomy-3d/models/anatomy-female.glb",
+      "sha256": "2eee011f8cb7a189af0757f5e287754e84276dd084faeb2daca45572942f4ce2"
+    },
+    {
+      "name": "catalog.json",
+      "url": "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7/packages/open-anatomy-3d/catalog.json",
+      "sha256": "485cbdca2d5bdb19fc233151672780996394e956da75442a50f79cd593d03657"
+    },
+    {
+      "name": "ATTRIBUTION.md",
+      "url": "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7/ATTRIBUTION.md",
+      "sha256": "b475f7b6fd323fde3975fab134e87f44aae82b883976e920e95d7d2ffe07773b"
+    },
+    {
+      "name": "LICENSE-MODELS.md",
+      "url": "https://raw.githubusercontent.com/MervinR07/open-anatomy-3d/c050aa7/LICENSE-MODELS.md",
+      "sha256": "7bdd2b232ffb4715f884788b97fb136b87814ae5d3f8bd2152f324c27e24b69c"
+    }
+  ]
+}

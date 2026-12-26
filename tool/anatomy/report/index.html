@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5">
+  <!-- No network: the report arrives from the app, and nothing can be fetched or sent. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' file: 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src blob: data:; font-src data: blob:; connect-src 'none'; form-action 'none'">
+  <title>Report</title>
+  <style>
+    html, body { margin: 0; background: #ecf1f6; -webkit-tap-highlight-color: transparent; }
+    #pages { padding: 12px; box-sizing: border-box; }
+    canvas { display: block; width: 100%; height: auto; margin: 0 0 12px; background: #fff;
+      border-radius: 6px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+  </style>
+</head>
+<body>
+  <div id="pages"></div>
+  <script src="report.bundle.js"></script>
+</body>
+</html>

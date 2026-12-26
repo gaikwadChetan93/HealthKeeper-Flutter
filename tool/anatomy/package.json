@@ -1,0 +1,22 @@
+{
+  "name": "health-keeper-anatomy-tool",
+  "private": true,
+  "description": "Builds assets/anatomy (the Body Insights 3D models and viewer) from pinned open sources. Developer machines only; nothing here ships in the app.",
+  "type": "module",
+  "scripts": {
+    "fetch": "node fetch.mjs",
+    "build:models": "node build_models.mjs",
+    "build:viewer": "node build_viewer.mjs",
+    "build": "node fetch.mjs && node build_models.mjs && node build_viewer.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "pdfjs-dist": "6.5.438",
+    "three": "0.188.0"
+  }
+}
