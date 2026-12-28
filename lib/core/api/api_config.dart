@@ -1,5 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+enum SignInExtra {
+  none,
+
+  /// Any email, no password: a backend on the developer's machine.
+  developer,
+
+  /// The server's test accounts, with a username and password.
+  testAccount,
+}
+
 /// Where the app finds the Health Keeper API.
 ///
 /// Set at build time:
@@ -46,9 +56,26 @@ class ApiConfig {
     return fromBuild;
   }
 
-  /// The sign-in without Google exists only on a local backend, so the
-  /// button is shown only in debug builds.
-  static bool get showDevSignIn => kDebugMode;
+  static const _testSignIn = bool.fromEnvironment('TEST_SIGN_IN');
+
+  static SignInExtra get signInExtra => resolveSignInExtra(
+      debug: kDebugMode, baseUrl: baseUrl, testSignIn: _testSignIn);
+
+  /// The sign-in offered besides Google. Store builds have none: they are
+  /// built without --dart-define=TEST_SIGN_IN=true.
+  @visibleForTesting
+  static SignInExtra resolveSignInExtra({
+    required bool debug,
+    required String baseUrl,
+    required bool testSignIn,
+  }) {
+    if (testSignIn) return SignInExtra.testAccount;
+    if (!debug) return SignInExtra.none;
+    // The developer sign-in exists only on a local backend.
+    return baseUrl.startsWith('https://')
+        ? SignInExtra.testAccount
+        : SignInExtra.developer;
+  }
 
   static const requestTimeout = Duration(seconds: 20);
 

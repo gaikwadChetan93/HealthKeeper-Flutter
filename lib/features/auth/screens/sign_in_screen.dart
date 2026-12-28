@@ -14,6 +14,7 @@ import '../theme/hk_brand_tokens.dart';
 import '../widgets/brand_shield_emblem.dart';
 import '../widgets/dev_sign_in_sheet.dart';
 import '../widgets/restore_account_dialog.dart';
+import '../widgets/test_sign_in_sheet.dart';
 
 /// Credential Manager-ready Google Sign-In screen bridging the dark brand
 /// introduction into the light-first clinical experience.
@@ -31,48 +32,43 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   /// Google's account picker, then the API exchanges Google's ID token for
   /// Health Keeper's own tokens.
-  Future<void> _googleSignIn() async {
-    setState(() {
-      _isLoading = true;
-      _authMessage = null;
-      _isError = false;
-    });
-    try {
-      final idToken = await GoogleAuth.signIn();
-      if (idToken == null || !mounted) return; // closed the account picker
-      await signInWithRestore(
-        context,
-        (restore) => ref
+  Future<void> _googleSignIn() => _run(() async {
+        final idToken = await GoogleAuth.signIn();
+        if (idToken == null) return null; // closed the account picker
+        return (restore) => ref
             .read(authProvider.notifier)
-            .googleSignIn(idToken, restore: restore),
-      );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _authMessage = '$e';
-          _isError = true;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
+            .googleSignIn(idToken, restore: restore);
+      });
 
   Future<void> _devSignIn() async {
-    final result = await showDevSignInSheet(context);
-    if (result == null || !mounted) return;
+    final r = await showDevSignInSheet(context);
+    if (r == null || !mounted) return;
+    await _run(() async => (restore) => ref
+        .read(authProvider.notifier)
+        .devSignIn(r.email, r.name, restore: restore));
+  }
+
+  Future<void> _testAccountSignIn() async {
+    final r = await showTestSignInSheet(context);
+    if (r == null || !mounted) return;
+    await _run(() async => (restore) => ref
+        .read(authProvider.notifier)
+        .testAccountSignIn(r.username, r.password, restore: restore));
+  }
+
+  /// Shows progress and any error around a sign-in. [prepare] returns the
+  /// call to make, or null if the person changed their mind.
+  Future<void> _run(
+      Future<Future<void> Function(bool restore)?> Function() prepare) async {
     setState(() {
       _isLoading = true;
       _authMessage = null;
       _isError = false;
     });
     try {
-      await signInWithRestore(
-        context,
-        (restore) => ref
-            .read(authProvider.notifier)
-            .devSignIn(result.email, result.name, restore: restore),
-      );
+      final signIn = await prepare();
+      if (signIn == null || !mounted) return;
+      await signInWithRestore(context, signIn);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -127,6 +123,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final extra = switch (ApiConfig.signInExtra) {
+      SignInExtra.none => null,
+      SignInExtra.developer => (
+          label: 'Developer sign-in (local server)',
+          icon: Icons.terminal_rounded,
+          onTap: _devSignIn,
+        ),
+      SignInExtra.testAccount => (
+          label: 'Test account sign-in',
+          icon: Icons.password_rounded,
+          onTap: _testAccountSignIn,
+        ),
+    };
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -160,8 +169,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   _StatusBanner(
                     message: _authMessage!,
                     isError: _isError,
-                    onRetry:
-                        _isError && ApiConfig.showDevSignIn ? _devSignIn : null,
+                    onRetry: _isError ? extra?.onTap : null,
                   ),
                 ],
                 const Spacer(),
@@ -170,22 +178,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   loading: _isLoading,
                   onPressed: _isLoading ? null : _googleSignIn,
                 ),
-                if (ApiConfig.showDevSignIn) ...[
+                if (extra != null) ...[
                   const SizedBox(height: 12),
                   Center(
                     child: TextButton.icon(
-                      onPressed: _isLoading ? null : _devSignIn,
+                      onPressed: _isLoading ? null : extra.onTap,
                       icon: _isLoading
                           ? const SizedBox(
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(Icons.terminal_rounded, size: 18),
+                          : Icon(extra.icon, size: 18),
                       label: Text(
-                        _isLoading
-                            ? 'Signing in…'
-                            : 'Developer sign-in (local server)',
+                        _isLoading ? 'Signing in…' : extra.label,
                       ),
                     ),
                   ),

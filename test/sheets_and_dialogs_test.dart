@@ -8,6 +8,7 @@ import 'package:health_keeper/core/models/lab.dart';
 import 'package:health_keeper/core/state/lab_providers.dart';
 import 'package:health_keeper/core/widgets/hk_confirm_dialog.dart';
 import 'package:health_keeper/features/auth/widgets/dev_sign_in_sheet.dart';
+import 'package:health_keeper/features/auth/widgets/test_sign_in_sheet.dart';
 import 'package:health_keeper/features/labs/widgets/add_lab_choice.dart';
 import 'package:health_keeper/features/labs/widgets/custom_test_dialog.dart';
 import 'package:health_keeper/features/labs/widgets/edit_result_sheet.dart';
@@ -86,6 +87,7 @@ void main() {
     ('Edit lab result', (c, _) => showEditResultSheet(c, _result)),
     ('Test picker', (c, _) => showTestPicker(c)),
     ('Developer sign-in', (c, _) => showDevSignInSheet(c)),
+    ('Test account sign-in', (c, _) => showTestSignInSheet(c)),
     ('Custom test', (c, _) => showCustomTestDialog(c, initialName: 'Anti CCP')),
     ('Suggest a test', (c, ref) => showSuggestTestDialog(c, ref)),
     (

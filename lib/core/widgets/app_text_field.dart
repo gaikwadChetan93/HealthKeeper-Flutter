@@ -19,6 +19,12 @@ class AppTextField extends StatefulWidget {
   /// Shown after the typed value, e.g. a unit ("mmHg").
   final String? suffixText;
   final bool readOnly;
+
+  /// Hides what is typed and keeps it out of keyboard suggestions (passwords).
+  final bool obscureText;
+
+  /// Off for values that aren't words, such as usernames.
+  final bool autocorrect;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
 
@@ -34,6 +40,8 @@ class AppTextField extends StatefulWidget {
     this.suffixIcon,
     this.suffixText,
     this.readOnly = false,
+    this.obscureText = false,
+    this.autocorrect = true,
     this.onTap,
     this.onChanged,
   });
@@ -117,6 +125,9 @@ class _AppTextFieldState extends State<AppTextField> {
                   : widget.keyboardType,
               maxLines: widget.multiline ? 3 : 1,
               readOnly: widget.readOnly,
+              obscureText: widget.obscureText,
+              autocorrect: widget.autocorrect && !widget.obscureText,
+              enableSuggestions: widget.autocorrect && !widget.obscureText,
               onTap: widget.onTap,
               onChanged: widget.onChanged,
             ),
