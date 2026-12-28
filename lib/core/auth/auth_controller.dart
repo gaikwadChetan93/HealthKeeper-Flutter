@@ -85,6 +85,20 @@ class AuthController extends StateNotifier<AuthState> {
     await _signedIn(data as Map<String, dynamic>);
   }
 
+  /// A test account: username and password instead of Google, and a normal
+  /// account after that. The server accepts it only while it has a test
+  /// password set.
+  Future<void> testAccountSignIn(String username, String password,
+      {bool restore = false}) async {
+    final data = await _api.post('/v1/auth/test-token', auth: false, body: {
+      'username': username,
+      'password': password,
+      'platform': _platform,
+      'restore': restore,
+    });
+    await _signedIn(data as Map<String, dynamic>);
+  }
+
   /// Exchanges a Google ID token (from the Google sign-in SDK) for our tokens.
   Future<void> googleSignIn(String idToken, {bool restore = false}) async {
     final data = await _api.post('/v1/auth/token', auth: false, body: {

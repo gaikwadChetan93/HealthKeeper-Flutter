@@ -24,4 +24,18 @@ void main() {
     expect(resolve('http://localhost:8000', allowHttp: true),
         'http://localhost:8000');
   });
+
+  test('a store build offers only Google sign-in', () {
+    SignInExtra extra(String url, {bool debug = false, bool test = false}) =>
+        ApiConfig.resolveSignInExtra(
+            debug: debug, baseUrl: url, testSignIn: test);
+    const live = 'https://api.example.com';
+    const local = 'http://localhost:8000';
+
+    expect(extra(live), SignInExtra.none);
+    expect(extra(live, test: true), SignInExtra.testAccount);
+    expect(extra(live, debug: true), SignInExtra.testAccount);
+    expect(extra(local, debug: true), SignInExtra.developer);
+    expect(extra(local, debug: true, test: true), SignInExtra.testAccount);
+  });
 }
